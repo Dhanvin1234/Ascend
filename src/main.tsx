@@ -15,6 +15,10 @@ void navigator.storage?.persist?.().catch(() => {});
 
 setupPwa();
 seed()
+  .then(async () => {
+    // Automated checks skip the first-run guide unless they ask for it with ?e2e&tour.
+    if (location.search.includes('e2e') && !location.search.includes('tour')) await db.settings.update('settings', { onboarded: true });
+  })
   .catch((e) => console.error('Seed failed', e))
   .finally(() => {
     createRoot(document.getElementById('root')!).render(

@@ -12,6 +12,13 @@ An offline-first gym workout tracker that installs on your iPhone from Safari. E
 4. Open Ascend from the new Home Screen icon. It runs full screen with no Safari bar.
 5. Open it once while online. After that it works fully offline.
 
+## Everyday use
+
+1. The first time you open Ascend, a short guide shows you around. You can skip it, and replay it later from Profile → Replay the app guide.
+2. Pick a split on the Workout tab, such as PPL, PPL + Upper/Lower, Upper/Lower, Arnold or Batman, or give each day a workout yourself. **Calendar** lets you plan any date, either every week or just once.
+3. Each day, tap **Start today's workout** on Home. Enter the weight and reps, then tick each set. Next week those numbers are filled in for you.
+4. Inside a day, tap **⋯** on an exercise to swap, move or remove it, and tap **Add exercise** to add one.
+
 ## Back up your data
 
 Your workouts live only on this phone. If you delete the app from the Home Screen or clear Safari website data, they are gone.

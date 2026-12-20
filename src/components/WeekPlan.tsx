@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { db } from '../db/db';
 import { useSettings } from '../hooks/useSettings';
 import { DAY_SHORT, SPLIT_TEMPLATES, applyTemplate, isOneOff, parseDay, plannedFor, todayIndex } from '../lib/weekPlan';
@@ -13,7 +13,9 @@ import { IconCalendar, IconCheck, IconChevronRight } from './Icons';
 export function WeekPlan() {
   const nav = useNavigate();
   const s = useSettings();
-  const [templates, setTemplates] = useState(false);
+  const [params, setParams] = useSearchParams();
+  const [templates, setTemplatesRaw] = useState(params.get('split') === '1');
+  const setTemplates = (v: boolean) => { setTemplatesRaw(v); if (!v && params.has('split')) setParams({}, { replace: true }); };
   const names = useLiveQuery(async () => new Map((await db.routines.toArray()).map((r) => [r.id, r.name])), []);
   const doneDays = useLiveQuery(async () => {
     const start = weekStart(Date.now()).getTime();
@@ -25,11 +27,11 @@ export function WeekPlan() {
   const today = todayIndex();
   const empty = plan.every((p) => !p);
   return (
-    <div>
+    <div data-tour="week">
       <div className="flex items-end justify-between mt-7 mb-3">
         <h2 className="text-[13px] uppercase tracking-[.08em] font-bold text-muted">Your week</h2>
         <div className="flex items-center gap-4">
-          <button className="text-accent text-[14px] font-semibold flex items-center gap-1" onClick={() => nav('/plan')}><IconCalendar size={16} />Calendar</button>
+          <button data-tour="calendar" className="text-accent text-[14px] font-semibold flex items-center gap-1" onClick={() => nav('/plan')}><IconCalendar size={16} />Calendar</button>
           <button className="text-accent text-[14px] font-semibold" onClick={() => setTemplates(true)}>{empty ? 'Pick a split' : 'Change split'}</button>
         </div>
       </div>

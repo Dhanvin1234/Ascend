@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { Card, Page, SectionTitle } from '../components/ui';
-import { IconBook, IconChevronRight, IconSettings, IconTools, IconTrophy } from '../components/Icons';
+import { IconBook, IconChevronRight, IconPlay, IconSettings, IconTools, IconTrophy } from '../components/Icons';
+import { updateSettings } from '../hooks/useSettings';
 import { useExercises } from '../components/ExerciseList';
 
 export default function Profile() {
@@ -24,6 +25,14 @@ export default function Profile() {
             <IconChevronRight className="text-muted" size={20} />
           </button>
         ))}
+      </Card>
+      <SectionTitle>Help</SectionTitle>
+      <Card className="p-0 overflow-hidden">
+        <button onClick={() => updateSettings({ onboarded: false })} className="press w-full flex items-center gap-3 px-4 min-h-14 text-left">
+          <span className="text-accent"><IconPlay /></span>
+          <span className="flex-1 font-semibold">Replay the app guide</span>
+          <IconChevronRight className="text-muted" size={20} />
+        </button>
       </Card>
     </Page>
   );

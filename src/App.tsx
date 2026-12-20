@@ -17,6 +17,7 @@ import RoutineEditor from './pages/RoutineEditor';
 import Ranks from './pages/Ranks';
 import Tools from './pages/Tools';
 import SettingsPage from './pages/Settings';
+import { Tour } from './components/Tour';
 import PlanCalendar from './pages/PlanCalendar';
 import DayPlan from './pages/DayPlan';
 import History from './pages/History';
@@ -56,6 +57,7 @@ export default function App() {
   return (
     <HashRouter>
       <ScrollToTop />
+      <Tour />
       <main className="min-h-full">
         <Routes>
           <Route path="/" element={<Home />} />

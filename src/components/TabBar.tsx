@@ -17,6 +17,7 @@ export function TabBar() {
         {tabs.map(({ to, label, Icon, end }) => (
           <NavLink
             key={to}
+            data-tour={`tab-${label.toLowerCase()}`}
             to={to}
             end={end}
             onClick={() => haptic(5)}

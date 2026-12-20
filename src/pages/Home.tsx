@@ -9,8 +9,6 @@ import { setsPerMuscle, workoutVolumeKg } from '../lib/calc/volume';
 import { formatWeight } from '../lib/calc/units';
 import { TIER_COLORS, TIERS } from '../lib/calc/ranks';
 import { startWorkout } from '../lib/workout';
-import { dayKey } from '../lib/calc/dates';
-import { DAY_NAMES, plannedFor, todayIndex } from '../lib/weekPlan';
 import { unlockAudio } from '../lib/sound';
 import { Wordmark } from '../components/Logo';
 import { Ring } from '../components/Ring';
@@ -18,7 +16,8 @@ import { BodyMap } from '../components/BodyMap';
 import { TierBadge } from '../components/TierBadge';
 import { ProgressBar } from './Ranks';
 import { Button, Card, SectionTitle } from '../components/ui';
-import { IconChevronRight, IconFlame, IconPlay } from '../components/Icons';
+import { IconCalendar, IconChevronRight, IconFlame, IconPlay } from '../components/Icons';
+import { TodayHero } from '../components/TodayHero';
 
 export default function Home() {
   const nav = useNavigate();
@@ -30,8 +29,6 @@ export default function Home() {
     const ex = new Map((await db.exercises.toArray()).map((e) => [e.id, e]));
     return { finished, ex };
   }, []);
-  const todayRid = plannedFor(settings, dayKey(new Date()));
-  const todayRoutine = useLiveQuery(async () => (todayRid ? (await db.routines.get(todayRid)) ?? null : null), [todayRid]);
   const finished = data?.finished ?? [];
   const thisWeek = finished.filter((w) => w.startedAt >= weekStart(Date.now()).getTime()).length;
   const streak = weeklyStreak(finished.map((w) => w.startedAt), settings.weeklyGoal);
@@ -48,7 +45,9 @@ export default function Home() {
       <div className="text-muted text-[15px] mt-4">{greeting}</div>
       <h1 className="text-[30px] font-extrabold tracking-tight leading-tight">{active ? 'Workout in progress' : goalHit ? 'Goal smashed. Keep climbing.' : 'Ready to climb?'}</h1>
 
-      <Card className="mt-5 flex items-center gap-5">
+      <TodayHero />
+
+      <Card className="mt-4 flex items-center gap-5">
         <Ring value={thisWeek} max={settings.weeklyGoal} size={112}>
           <div className="text-[28px] font-extrabold tnum leading-none">{thisWeek}<span className="text-muted text-[17px]">/{settings.weeklyGoal}</span></div>
           <div className="text-muted text-[11px] font-semibold uppercase tracking-wider mt-1">this week</div>
@@ -61,20 +60,11 @@ export default function Home() {
       </Card>
 
       <div className="grid grid-cols-2 gap-3 mt-4">
-        <Button onClick={async () => { unlockAudio(); if (!active) await startWorkout(); nav('/workout'); }} className="flex items-center justify-center gap-2 h-14">
-          <IconPlay size={18} />{active ? 'Resume' : 'Quick start'}
+        <Button variant="secondary" onClick={() => nav('/plan')} className="h-12 flex items-center justify-center gap-2"><IconCalendar size={18} />Calendar</Button>
+        <Button variant="secondary" onClick={async () => { unlockAudio(); if (!active) await startWorkout(); nav('/workout'); }} className="h-12 flex items-center justify-center gap-2">
+          <IconPlay size={16} />{active ? 'Resume' : 'Quick start'}
         </Button>
-        <Button variant="secondary" onClick={() => nav('/workout')} className="h-14">Routines</Button>
       </div>
-
-      <SectionTitle right={<button className="text-accent text-[14px] font-semibold" onClick={() => nav('/workout')}>Week plan</button>}>Today · {DAY_NAMES[todayIndex()]}</SectionTitle>
-      <Card onClick={() => nav(`/day/${dayKey(new Date())}`)} className="flex items-center gap-3">
-        <div className="flex-1 min-w-0">
-          <div className="font-bold text-[18px] truncate">{todayRoutine ? todayRoutine.name : todayRid === null && !settings.weekPlan?.some(Boolean) ? 'No plan yet' : 'Rest day'}</div>
-          <div className="text-muted text-[13px] truncate">{todayRoutine ? `${todayRoutine.exercises.length} exercises · tap to log weights and tick sets` : settings.weekPlan?.some(Boolean) ? 'Recover well. Tap to train anyway.' : 'Pick a split like Push / Pull / Legs on the Workout tab.'}</div>
-        </div>
-        <IconChevronRight className="text-muted" />
-      </Card>
 
       <SectionTitle>Muscles · last 7 days</SectionTitle>
       <Card className="pt-5"><BodyMap sets={heat} /></Card>
