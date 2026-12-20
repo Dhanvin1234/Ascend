@@ -123,6 +123,8 @@ export interface Settings {
   onboarded: boolean;
   /** Weekly split: index 0 = Monday … 6 = Sunday; routine id or null for rest. */
   weekPlan: (string | null)[];
+  /** One-off plans for specific dates (YYYY-MM-DD); they win over the weekly split. null = rest. */
+  dayPlans?: Record<string, string | null>;
 }
 
 export interface Meta {

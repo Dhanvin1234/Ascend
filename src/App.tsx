@@ -17,6 +17,7 @@ import RoutineEditor from './pages/RoutineEditor';
 import Ranks from './pages/Ranks';
 import Tools from './pages/Tools';
 import SettingsPage from './pages/Settings';
+import PlanCalendar from './pages/PlanCalendar';
 import DayPlan from './pages/DayPlan';
 import History from './pages/History';
 import WorkoutDetail from './pages/WorkoutDetail';
@@ -62,6 +63,7 @@ export default function App() {
           <Route path="/summary/:id" element={<Summary />} />
           <Route path="/routine/:id" element={<RoutineEditor />} />
           <Route path="/day/:day" element={<DayPlan />} />
+          <Route path="/plan" element={<PlanCalendar />} />
           <Route path="/history" element={<History />} />
           <Route path="/history/:id" element={<WorkoutDetail />} />
           <Route path="/progress" element={<Progress />} />

@@ -14,6 +14,8 @@ export const STARTER_FOLDERS: Folder[] = [
   { id: 'starter-ul', name: 'Upper / Lower', order: 1 },
   { id: 'starter-fb', name: 'Full Body 3x', order: 2 },
   { id: 'starter-5x5', name: '5x5 Strength', order: 3 },
+  { id: 'starter-arnold', name: 'Arnold Split', order: 4 },
+  { id: 'starter-batman', name: 'Batman Split', order: 5 },
 ];
 
 type R = Omit<Routine, 'order'>;
@@ -96,6 +98,68 @@ const programs: R[] = [
   {
     id: 'starter-5x5-b', name: '5x5 Workout B', folderId: 'starter-5x5', notes: 'Alternate A and B. Deadlift is a single set of 5.',
     exercises: [ex('squat-barbell', 5, 5, 180, 2), ex('overhead-press-barbell', 5, 5, 180, 2), ex('deadlift-barbell', 1, 5, 180, 3)],
+  },
+  {
+    id: 'starter-arnold-chest-back', name: 'Chest & Back', folderId: 'starter-arnold', notes: 'Arnold split day 1. Pair a chest move with a back move when you can.',
+    exercises: [
+      ex('bench-press-barbell', 4, 8, 150, 2), ex('pull-up', 4, 8, 120), ex('incline-bench-press-dumbbell', 3, 10, 120),
+      ex('bent-over-row-barbell', 3, 8, 120), ex('chest-fly-dumbbell', 3, 12, 60), ex('lat-pulldown-cable', 3, 10, 90),
+    ],
+  },
+  {
+    id: 'starter-arnold-shoulders-arms', name: 'Shoulders & Arms', folderId: 'starter-arnold', notes: 'Arnold split day 2.',
+    exercises: [
+      ex('overhead-press-barbell', 4, 8, 150, 1), ex('arnold-press', 3, 10, 90), ex('lateral-raise-dumbbell', 3, 15, 60),
+      ex('bicep-curl-ez-bar', 3, 10, 60), ex('skull-crusher', 3, 10, 60), ex('hammer-curl', 3, 12, 60), ex('rope-pushdown', 3, 12, 60),
+    ],
+  },
+  {
+    id: 'starter-arnold-legs', name: 'Legs (Arnold)', folderId: 'starter-arnold', notes: 'Arnold split day 3.',
+    exercises: [
+      ex('squat-barbell', 4, 8, 180, 2), ex('romanian-deadlift-barbell', 3, 10, 150), ex('leg-press', 3, 12, 120),
+      ex('seated-leg-curl', 3, 12, 60), ex('leg-extension', 3, 12, 60), ex('standing-calf-raise-machine', 4, 15, 60), ex('hanging-leg-raise', 3, 12, 60),
+    ],
+  },
+  {
+    id: 'starter-batman-chest-back-a', name: 'Chest & Back A', folderId: 'starter-batman', notes: 'Batman split day 1. Leave about 2 reps in reserve.',
+    exercises: [
+      ex('bench-press-barbell', 3, 8, 150, 2), ex('incline-bench-press-dumbbell', 2, 10, 120), ex('cable-crossover', 2, 15, 60),
+      ex('pull-up', 3, 10, 120), ex('chest-supported-row-dumbbell', 2, 10, 90), ex('straight-arm-pulldown', 2, 15, 60),
+    ],
+  },
+  {
+    id: 'starter-batman-arms-shoulders-a', name: 'Arms & Shoulders A', folderId: 'starter-batman', notes: 'Batman split day 2.',
+    exercises: [
+      ex('overhead-press-barbell', 3, 8, 150, 1), ex('lateral-raise-dumbbell', 2, 15, 60), ex('rear-delt-fly-dumbbell', 2, 15, 60),
+      ex('bicep-curl-ez-bar', 2, 10, 60), ex('incline-curl-dumbbell', 2, 12, 60), ex('skull-crusher', 2, 10, 60), ex('rope-pushdown', 2, 15, 60),
+    ],
+  },
+  {
+    id: 'starter-batman-legs-a', name: 'Legs A', folderId: 'starter-batman', notes: 'Batman split day 3.',
+    exercises: [
+      ex('squat-barbell', 3, 8, 180, 2), ex('romanian-deadlift-barbell', 2, 10, 150), ex('leg-press', 2, 12, 120),
+      ex('lying-leg-curl', 2, 12, 60), ex('leg-extension', 2, 15, 60), ex('standing-calf-raise-machine', 3, 15, 60),
+    ],
+  },
+  {
+    id: 'starter-batman-chest-back-b', name: 'Chest & Back B', folderId: 'starter-batman', notes: 'Batman split day 4.',
+    exercises: [
+      ex('incline-bench-press-barbell', 3, 8, 150, 2), ex('chest-press-machine', 2, 12, 90), ex('pec-deck', 2, 15, 60),
+      ex('bent-over-row-barbell', 3, 10, 120), ex('seated-cable-row', 2, 12, 90), ex('lat-pulldown-cable', 2, 12, 90),
+    ],
+  },
+  {
+    id: 'starter-batman-arms-shoulders-b', name: 'Arms & Shoulders B', folderId: 'starter-batman', notes: 'Batman split day 5.',
+    exercises: [
+      ex('shoulder-press-dumbbell', 2, 10, 120, 1), ex('lateral-raise-cable', 2, 15, 60), ex('reverse-pec-deck', 2, 15, 60),
+      ex('hammer-curl', 2, 12, 60), ex('cable-curl', 2, 15, 60), ex('overhead-triceps-extension-cable', 2, 12, 60), ex('close-grip-bench-press', 2, 10, 90),
+    ],
+  },
+  {
+    id: 'starter-batman-legs-b', name: 'Legs B', folderId: 'starter-batman', notes: 'Batman split day 6. Swap for a weak-point day or rest if recovery is poor.',
+    exercises: [
+      ex('front-squat-barbell', 3, 8, 180, 2), ex('bulgarian-split-squat', 2, 10, 90), ex('seated-leg-curl', 2, 12, 60), ex('seated-calf-raise', 3, 15, 60),
+    ],
   },
 ];
 

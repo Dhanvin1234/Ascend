@@ -20,10 +20,10 @@ beforeEach(async () => {
 });
 
 describe('workout persistence and PRs', () => {
-  it('seeds 150+ exercises and 4 starter programs', async () => {
+  it('seeds 150+ exercises and the starter programs', async () => {
     expect(await db.exercises.count()).toBeGreaterThanOrEqual(150);
-    expect(await db.folders.count()).toBe(4);
-    expect(await db.routines.count()).toBe(12);
+    expect(await db.folders.count()).toBe(6);
+    expect(await db.routines.count()).toBe(21);
   });
 
   it('starts a workout from a routine and keeps one active workout', async () => {
@@ -107,5 +107,60 @@ describe('backup', () => {
     const { parseBackup } = await import('./backup');
     expect(() => parseBackup('nope')).toThrow(/valid JSON/);
     expect(() => parseBackup('{"app":"other"}')).toThrow(/not an Ascend backup/);
+  });
+});
+
+describe('calendar plan', () => {
+  it('one-off dates win over the weekly split and can be cleared', async () => {
+    const { applyTemplate, SPLIT_TEMPLATES, plannedFor, setDate, clearDate, setWeekdayFrom, parseDay } = await import('./weekPlan');
+    await applyTemplate(SPLIT_TEMPLATES.find((t) => t.name === 'Arnold Split')!);
+    const mon = '2026-12-21'; // a Monday
+    expect(parseDay(mon).weekday).toBe(0);
+    let s = (await db.settings.get('settings'))!;
+    expect(plannedFor(s, mon)).toBe('starter-arnold-chest-back');
+    expect(plannedFor(s, '2026-12-27')).toBeNull(); // Sunday rest
+    await setDate(mon, 'starter-ppl-push');
+    s = (await db.settings.get('settings'))!;
+    expect(plannedFor(s, mon)).toBe('starter-ppl-push');
+    expect(plannedFor(s, '2026-12-28')).toBe('starter-arnold-chest-back'); // next Monday unchanged
+    await clearDate(mon);
+    s = (await db.settings.get('settings'))!;
+    expect(plannedFor(s, mon)).toBe('starter-arnold-chest-back');
+    await setDate(mon, null);
+    await setWeekdayFrom(mon, 'starter-ppl-legs');
+    s = (await db.settings.get('settings'))!;
+    expect(plannedFor(s, mon)).toBe('starter-ppl-legs');
+    expect(plannedFor(s, '2027-01-04')).toBe('starter-ppl-legs');
+  });
+
+  it('seed upgrade adds the Arnold split without touching edited routines', async () => {
+    await db.routines.update('starter-ppl-push', { name: 'My Push' });
+    await db.routines.delete('starter-arnold-legs');
+    await db.meta.put({ key: 'seedVersion', value: 1 });
+    await seed();
+    expect((await db.routines.get('starter-ppl-push'))!.name).toBe('My Push');
+    expect(await db.routines.get('starter-arnold-legs')).toBeTruthy();
+    await db.routines.delete('starter-arnold-legs');
+    await seed(); // already on v2: deleted starters stay deleted
+    expect(await db.routines.get('starter-arnold-legs')).toBeUndefined();
+  });
+
+  it('short calendar tags fit', async () => {
+    const { shortName } = await import('../pages/PlanCalendar');
+    expect(shortName('Push')).toBe('Push');
+    expect(shortName('Shoulders & Arms')).toBe('S&A');
+    expect(shortName('Legs (Arnold)')).toBe('Legs');
+    expect(shortName('Upper A')).toBe('UA');
+  });
+});
+
+describe('starter programs', () => {
+  it('only reference real exercises and every split template routine exists', async () => {
+    const { STARTER_ROUTINES } = await import('../data/programs');
+    const { SPLIT_TEMPLATES } = await import('./weekPlan');
+    const ids = new Set((await db.exercises.toArray()).map((e) => e.id));
+    for (const r of STARTER_ROUTINES) for (const e of r.exercises) expect(ids.has(e.exerciseId), `${r.id}: ${e.exerciseId}`).toBe(true);
+    const rids = new Set(STARTER_ROUTINES.map((r) => r.id));
+    for (const t of SPLIT_TEMPLATES) for (const d of t.days) if (d) expect(rids.has(d), d).toBe(true);
   });
 });

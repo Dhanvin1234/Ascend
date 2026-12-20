@@ -3,11 +3,11 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { db } from '../db/db';
 import { useSettings } from '../hooks/useSettings';
-import { DAY_SHORT, SPLIT_TEMPLATES, applyTemplate, todayIndex } from '../lib/weekPlan';
+import { DAY_SHORT, SPLIT_TEMPLATES, applyTemplate, isOneOff, parseDay, plannedFor, todayIndex } from '../lib/weekPlan';
 import { weekStart } from '../lib/calc/dates';
 import { Sheet } from './Sheet';
 import { Card } from './ui';
-import { IconCheck, IconChevronRight } from './Icons';
+import { IconCalendar, IconCheck, IconChevronRight } from './Icons';
 
 /** The weekly split: one row per day, today highlighted, done days ticked. */
 export function WeekPlan() {
@@ -20,14 +20,18 @@ export function WeekPlan() {
     const ws = await db.workouts.where('startedAt').aboveOrEqual(start).filter((w) => w.status === 'finished').toArray();
     return new Set(ws.map((w) => todayIndex(new Date(w.startedAt))));
   }, []) ?? new Set<number>();
-  const plan = s.weekPlan ?? Array(7).fill(null);
+  const days = Array.from({ length: 7 }, (_, i) => parseDay(String(i)));
+  const plan = days.map((d) => plannedFor(s, d.key));
   const today = todayIndex();
   const empty = plan.every((p) => !p);
   return (
     <div>
       <div className="flex items-end justify-between mt-7 mb-3">
         <h2 className="text-[13px] uppercase tracking-[.08em] font-bold text-muted">Your week</h2>
-        <button className="text-accent text-[14px] font-semibold" onClick={() => setTemplates(true)}>{empty ? 'Pick a split' : 'Change split'}</button>
+        <div className="flex items-center gap-4">
+          <button className="text-accent text-[14px] font-semibold flex items-center gap-1" onClick={() => nav('/plan')}><IconCalendar size={16} />Calendar</button>
+          <button className="text-accent text-[14px] font-semibold" onClick={() => setTemplates(true)}>{empty ? 'Pick a split' : 'Change split'}</button>
+        </div>
       </div>
       {empty ? (
         <Card onClick={() => setTemplates(true)} className="text-center py-6">
@@ -40,10 +44,10 @@ export function WeekPlan() {
             const isToday = i === today;
             const done = doneDays.has(i);
             return (
-              <button key={i} onClick={() => nav(`/day/${i}`)} aria-label={`${DAY_SHORT[i]}: ${rid ? names?.get(rid) ?? 'Workout' : 'Rest'}`}
+              <button key={i} onClick={() => nav(`/day/${days[i].key}`)} aria-label={`${DAY_SHORT[i]}: ${rid ? names?.get(rid) ?? 'Workout' : 'Rest'}`}
                 className={`press w-full flex items-center gap-3 px-4 min-h-[52px] text-left ${isToday ? 'bg-accent/10' : ''}`}>
                 <span className={`w-10 text-[13px] font-bold uppercase ${isToday ? 'text-accent' : 'text-muted'}`}>{DAY_SHORT[i]}</span>
-                <span className={`flex-1 truncate ${rid ? 'font-semibold' : 'text-muted'}`}>{rid ? names?.get(rid) ?? 'Workout' : 'Rest'}</span>
+                <span className={`flex-1 truncate ${rid ? 'font-semibold' : 'text-muted'}`}>{rid ? names?.get(rid) ?? 'Workout' : 'Rest'}{isOneOff(s, days[i].key) && <span className="ml-2 text-[11px] font-bold uppercase tracking-wider text-info">This week</span>}</span>
                 {isToday && <span className="text-[11px] font-bold uppercase tracking-wider text-accent">Today</span>}
                 {done && <span className="h-6 w-6 rounded-full bg-accent text-accent-ink flex items-center justify-center"><IconCheck size={14} strokeWidth={3} /></span>}
                 <IconChevronRight className="text-muted" size={18} />

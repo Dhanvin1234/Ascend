@@ -9,7 +9,8 @@ import { setsPerMuscle, workoutVolumeKg } from '../lib/calc/volume';
 import { formatWeight } from '../lib/calc/units';
 import { TIER_COLORS, TIERS } from '../lib/calc/ranks';
 import { startWorkout } from '../lib/workout';
-import { DAY_NAMES, todayIndex } from '../lib/weekPlan';
+import { dayKey } from '../lib/calc/dates';
+import { DAY_NAMES, plannedFor, todayIndex } from '../lib/weekPlan';
 import { unlockAudio } from '../lib/sound';
 import { Wordmark } from '../components/Logo';
 import { Ring } from '../components/Ring';
@@ -29,7 +30,7 @@ export default function Home() {
     const ex = new Map((await db.exercises.toArray()).map((e) => [e.id, e]));
     return { finished, ex };
   }, []);
-  const todayRid = settings.weekPlan?.[todayIndex()] ?? null;
+  const todayRid = plannedFor(settings, dayKey(new Date()));
   const todayRoutine = useLiveQuery(async () => (todayRid ? (await db.routines.get(todayRid)) ?? null : null), [todayRid]);
   const finished = data?.finished ?? [];
   const thisWeek = finished.filter((w) => w.startedAt >= weekStart(Date.now()).getTime()).length;
@@ -67,7 +68,7 @@ export default function Home() {
       </div>
 
       <SectionTitle right={<button className="text-accent text-[14px] font-semibold" onClick={() => nav('/workout')}>Week plan</button>}>Today · {DAY_NAMES[todayIndex()]}</SectionTitle>
-      <Card onClick={() => nav(`/day/${todayIndex()}`)} className="flex items-center gap-3">
+      <Card onClick={() => nav(`/day/${dayKey(new Date())}`)} className="flex items-center gap-3">
         <div className="flex-1 min-w-0">
           <div className="font-bold text-[18px] truncate">{todayRoutine ? todayRoutine.name : todayRid === null && !settings.weekPlan?.some(Boolean) ? 'No plan yet' : 'Rest day'}</div>
           <div className="text-muted text-[13px] truncate">{todayRoutine ? `${todayRoutine.exercises.length} exercises · tap to log weights and tick sets` : settings.weekPlan?.some(Boolean) ? 'Recover well. Tap to train anyway.' : 'Pick a split like Push / Pull / Legs on the Workout tab.'}</div>
