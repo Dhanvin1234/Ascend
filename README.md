@@ -6,7 +6,7 @@ An offline-first gym workout tracker that installs on your iPhone from Safari. E
 
 ## Install on your iPhone
 
-1. Open **https://dhanvin1234.github.io/ascend/** in **Safari** (not Chrome; iOS only installs web apps from Safari).
+1. Open **https://dhanvin1234.github.io/Ascend/** in **Safari** (not Chrome; iOS only installs web apps from Safari).
 2. Tap the **Share** button (square with an arrow).
 3. Scroll down and tap **Add to Home Screen**, then **Add**.
 4. Open Ascend from the new Home Screen icon. It runs full screen with no Safari bar.
@@ -37,7 +37,7 @@ npm run preview    # serve the production build, including the service worker
 
 The app is a static site. The build reads `BASE_PATH` for the URL path it is served from.
 
-**GitHub Pages** (current host: https://dhanvin1234.github.io/ascend/): push to `main`. The workflow in `.github/workflows/deploy.yml` runs the tests, builds with `BASE_PATH=/<repo-name>/` and publishes `dist/` to the `gh-pages` branch, which Pages serves (Settings → Pages → Deploy from a branch → `gh-pages`).
+**GitHub Pages** (current host: https://dhanvin1234.github.io/Ascend/): push to `main`. The workflow in `.github/workflows/deploy.yml` runs the tests, builds with `BASE_PATH=/<repo-name>/` and publishes `dist/` to the `gh-pages` branch, which Pages serves (Settings → Pages → Deploy from a branch → `gh-pages`).
 
 **Vercel:** import the repo in Vercel (framework preset Vite, build `npm run build`, output `dist`). Every push to `main` redeploys. `BASE_PATH` stays unset (root path).
 
