@@ -18,6 +18,7 @@ import Ranks from './pages/Ranks';
 import Tools from './pages/Tools';
 import SettingsPage from './pages/Settings';
 import { Tour } from './components/Tour';
+import { RankUp } from './components/RankUp';
 import PlanCalendar from './pages/PlanCalendar';
 import DayPlan from './pages/DayPlan';
 import History from './pages/History';
@@ -58,6 +59,7 @@ export default function App() {
     <HashRouter>
       <ScrollToTop />
       <Tour />
+      <RankUp />
       <main className="min-h-full">
         <Routes>
           <Route path="/" element={<Home />} />

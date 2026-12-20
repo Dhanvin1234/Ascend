@@ -180,3 +180,28 @@ describe('units', () => {
     expect(toDisplay(fromDisplay(225, 'lb'), 'lb')).toBe(225);
   });
 });
+
+describe('group ranks and divisions', () => {
+  it('converts dumbbell presses into bench equivalents', async () => {
+    const { rankGroup } = await import('./ranks');
+    const r = rankGroup('chest', { exerciseId: 'bench-press-dumbbell', e1rmKg: 37.5 }, 80, 'male'); // 37.5 × 2.4 = 90 kg bench
+    expect(r.equivKg).toBeCloseTo(90, 6);
+    expect(r.tier).toBe('Crag');
+    expect(r.nextTargetKg).toBeCloseTo(100 / 2.4, 6); // in dumbbell kg
+  });
+  it('splits tiers into III / II / I', async () => {
+    const { division } = await import('./ranks');
+    expect(division(2.0).label).toBe('Ridge III');
+    expect(division(2.4).label).toBe('Ridge II');
+    expect(division(2.9).label).toBe('Ridge I');
+    expect(division(6.0).label).toBe('Apex');
+    expect(division(0).step).toBe(0);
+    expect(division(5.99).step).toBe(17);
+  });
+  it('scores 0 to 1000', async () => {
+    const { strengthScore } = await import('./ranks');
+    expect(strengthScore(0)).toBe(0);
+    expect(strengthScore(3)).toBe(500);
+    expect(strengthScore(9)).toBe(1000);
+  });
+});

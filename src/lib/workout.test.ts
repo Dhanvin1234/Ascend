@@ -164,3 +164,11 @@ describe('starter programs', () => {
     for (const t of SPLIT_TEMPLATES) for (const d of t.days) if (d) expect(rids.has(d), d).toBe(true);
   });
 });
+
+describe('rank groups', () => {
+  it('only reference real exercises', async () => {
+    const { GROUP_EXERCISES } = await import('./calc/ranks');
+    const ids = new Set((await db.exercises.toArray()).map((e) => e.id));
+    for (const [g, m] of Object.entries(GROUP_EXERCISES)) for (const id of Object.keys(m)) expect(ids.has(id), `${g}: ${id}`).toBe(true);
+  });
+});

@@ -69,3 +69,12 @@ input, textarea { -webkit-user-select: text; user-select: text; font-size: 16px;
 .anim-pop { animation: pop .45s cubic-bezier(.2,.8,.2,1); }
 .press { transition: transform .12s ease, opacity .12s ease; }
 .press:active { transform: scale(.97); opacity: .85; }
+
+/* Rank crest effects */
+@keyframes rank-shimmer { 0%, 55% { transform: translateX(0) skewX(-20deg); } 100% { transform: translateX(110px) skewX(-20deg); } }
+@keyframes rank-breathe { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+.rank-shimmer { animation: rank-shimmer 3.2s ease-in-out infinite; }
+.rank-breathe { animation: rank-breathe 2.6s ease-in-out infinite; }
+@keyframes rank-rays { to { transform: rotate(360deg); } }
+.rank-rays { animation: rank-rays 24s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .rank-shimmer, .rank-breathe, .rank-rays { animation: none; } }

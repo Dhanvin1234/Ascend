@@ -7,7 +7,7 @@ import { useRanks } from '../hooks/useRanks';
 import { weekStart, weeklyStreak, formatDurationWords } from '../lib/calc/dates';
 import { setsPerMuscle, workoutVolumeKg } from '../lib/calc/volume';
 import { formatWeight } from '../lib/calc/units';
-import { TIER_COLORS, TIERS } from '../lib/calc/ranks';
+import { TIER_COLORS, TIERS, division, strengthScore } from '../lib/calc/ranks';
 import { startWorkout } from '../lib/workout';
 import { unlockAudio } from '../lib/sound';
 import { Wordmark } from '../components/Logo';
@@ -73,12 +73,16 @@ export default function Home() {
 
       <SectionTitle right={<button className="text-accent text-[14px] font-semibold" onClick={() => nav('/profile/ranks')}>All ranks</button>}>Strength rank</SectionTitle>
       {ranks?.overall ? (
-        <Card onClick={() => nav('/profile/ranks')} className="flex items-center gap-4">
-          <TierBadge tier={ranks.overall.tier} size={68} />
-          <div className="flex-1 min-w-0">
-            <div className="text-[22px] font-extrabold" style={{ color: TIER_COLORS[ranks.overall.tier] }}>{ranks.overall.tier}</div>
+        <Card onClick={() => nav('/profile/ranks')} className="flex items-center gap-4 relative overflow-hidden">
+          <div className="absolute -left-10 -top-10 h-40 w-40 rounded-full pointer-events-none" style={{ background: `radial-gradient(circle, ${TIER_COLORS[ranks.overall.tier]}33, transparent 70%)` }} />
+          <TierBadge tier={ranks.overall.tier} division={division(ranks.overall.score).division} size={72} glow />
+          <div className="flex-1 min-w-0 relative">
+            <div className="flex items-baseline justify-between">
+              <div className="text-[22px] font-black" style={{ color: TIER_COLORS[ranks.overall.tier] }}>{division(ranks.overall.score).label}</div>
+              <div className="text-[13px] font-bold tnum text-muted">{strengthScore(ranks.overall.score)} pts</div>
+            </div>
             <div className="mt-2"><ProgressBar value={ranks.overall.progress} color={TIER_COLORS[ranks.overall.tier]} /></div>
-            <div className="text-muted text-[13px] mt-1.5">{ranks.overall.tierIndex < TIERS.length - 1 ? `Next: ${TIERS[ranks.overall.tierIndex + 1]}` : 'Top tier'}</div>
+            <div className="text-muted text-[13px] mt-1.5">{ranks.overall.tierIndex < TIERS.length - 1 ? `Next tier: ${TIERS[ranks.overall.tierIndex + 1]}` : 'Top tier'}</div>
           </div>
         </Card>
       ) : (
