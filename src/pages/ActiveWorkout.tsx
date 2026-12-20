@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { db } from '../db/db';
 import type { Exercise, LoggedSet, SetType, Workout, WorkoutExercise } from '../db/types';
@@ -47,7 +47,7 @@ export function prevLabel(s: LoggedSet | undefined, ex: Exercise | undefined, un
   return `${ex?.logType === 'assisted' ? '-' : ''}${w} × ${s.reps ?? 0}`;
 }
 
-export default function ActiveWorkout({ workout: w }: { workout: Workout }) {
+export default function ActiveWorkout({ workout: w, autoTick, onAutoTicked }: { workout: Workout; autoTick?: { ex: number; set: number }; onAutoTicked?: () => void }) {
   const nav = useNavigate();
   const settings = useSettings();
   const unit = settings.unit;
@@ -145,6 +145,17 @@ export default function ActiveWorkout({ workout: w }: { workout: Workout }) {
       xe.sets.unshift(...ladder.map((l) => newSet('warmup', { weightKg: fromDisplay(l.weight, unit), reps: l.reps })));
     });
   }
+
+  // Tick a set handed over from the week-plan day screen, once the data it needs has loaded.
+  const ticked = useRef(false);
+  useEffect(() => {
+    if (!autoTick || ticked.current || !exMap || !prevMap) return;
+    ticked.current = true;
+    const we = w.exercises[autoTick.ex];
+    const set = we?.sets[autoTick.set];
+    if (we && set && !set.completed) void toggleSet(we, set, autoTick.set);
+    onAutoTicked?.();
+  }, [autoTick, exMap, prevMap]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const menuWe = w.exercises.find((e) => e.id === exMenu);
   const menuSet = setMenu ? w.exercises.find((e) => e.id === setMenu.weId)?.sets.find((s) => s.id === setMenu.setId) : undefined;

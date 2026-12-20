@@ -158,8 +158,39 @@ export async function finishWorkout(id: string): Promise<Workout | undefined> {
     for (const we of w.exercises) we.sets = we.sets.filter((s) => s.completed);
     w.exercises = w.exercises.filter((we) => we.sets.length > 0);
   });
-  if (w) await recomputePrs(w.id);
+  if (w) {
+    await recomputePrs(w.id);
+    await syncRoutineTargets(w);
+  }
   return w;
+}
+
+/**
+ * After a workout started from a routine, copy the weight and reps you actually did back into the
+ * routine, so next time (and the week plan) shows your current numbers.
+ */
+export async function syncRoutineTargets(w: Workout) {
+  if (!w.routineId) return;
+  const r = await db.routines.get(w.routineId);
+  if (!r) return;
+  const used = new Set<number>();
+  for (const we of w.exercises) {
+    const idx = r.exercises.findIndex((re, i) => !used.has(i) && re.exerciseId === we.exerciseId);
+    if (idx < 0) continue;
+    used.add(idx);
+    const re = r.exercises[idx];
+    for (const warm of [true, false]) {
+      const done = we.sets.filter((s) => s.completed && (s.type === 'warmup') === warm);
+      const targets = re.sets.filter((s) => (s.type === 'warmup') === warm);
+      targets.forEach((t, k) => {
+        const d = done[k];
+        if (!d) return;
+        if (d.weightKg !== undefined) t.targetWeightKg = d.weightKg;
+        if (d.reps !== undefined) t.targetReps = d.reps;
+      });
+    }
+  }
+  await db.routines.put(r);
 }
 
 export async function discardWorkout(id: string) {

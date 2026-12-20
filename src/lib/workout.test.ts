@@ -73,6 +73,21 @@ describe('workout persistence and PRs', () => {
   });
 });
 
+describe('week plan carry-over', () => {
+  it('copies the weights and reps you did back into the routine', async () => {
+    const w = await startWorkout((await db.routines.get('starter-5x5-a'))!);
+    const squat = w.exercises[0];
+    const firstWork = squat.sets.findIndex((s) => s.type === 'normal');
+    squat.sets[firstWork] = { ...squat.sets[firstWork], weightKg: 100, reps: 5, completed: true };
+    await db.workouts.put(w);
+    await finishWorkout(w.id);
+    const r = (await db.routines.get('starter-5x5-a'))!;
+    const work = r.exercises[0].sets.filter((s) => s.type === 'normal');
+    expect(work[0]).toMatchObject({ targetWeightKg: 100, targetReps: 5 });
+    expect(work[1].targetWeightKg).toBeUndefined();
+  });
+});
+
 describe('backup', () => {
   it('round-trips export and replace-import', async () => {
     const { exportData, importBackup, parseBackup } = await import('./backup');

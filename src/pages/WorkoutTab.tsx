@@ -12,6 +12,7 @@ import { Sheet } from '../components/Sheet';
 import { Sortable } from '../components/Sortable';
 import { IconCopy, IconEdit, IconFolder, IconMore, IconPlay, IconPlus, IconTrash } from '../components/Icons';
 import ActiveWorkout from './ActiveWorkout';
+import { WeekPlan } from '../components/WeekPlan';
 
 export default function WorkoutTab() {
   const active = useActiveWorkout();
@@ -50,6 +51,8 @@ function StartWorkout() {
       }
     >
       <Button block className="h-14 flex items-center justify-center gap-2" onClick={() => begin()}><IconPlay size={18} />Start empty workout</Button>
+      <WeekPlan />
+      <div className="text-[13px] uppercase tracking-[.08em] font-bold text-muted mt-8 -mb-4">All workouts</div>
       {groups.map((g) => (
         <div key={g.folder?.id ?? 'loose'}>
           <SectionTitle right={g.folder && (

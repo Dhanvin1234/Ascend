@@ -40,6 +40,7 @@ export const DEFAULT_SETTINGS: Settings = {
   sound: true,
   haptics: true,
   onboarded: false,
+  weekPlan: [null, null, null, null, null, null, null],
 };
 
 export const SCHEMA_VERSION = 1;

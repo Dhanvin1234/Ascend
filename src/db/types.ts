@@ -121,6 +121,8 @@ export interface Settings {
   sound: boolean;
   haptics: boolean;
   onboarded: boolean;
+  /** Weekly split: index 0 = Monday … 6 = Sunday; routine id or null for rest. */
+  weekPlan: (string | null)[];
 }
 
 export interface Meta {
