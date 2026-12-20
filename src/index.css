@@ -1,0 +1,71 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: #c6f432;
+  --color-accent-ink: #0b0d10;
+  --color-danger: #ff5a5f;
+  --color-warn: #ffb020;
+  --color-info: #6aa8ff;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+:root {
+  --bg: #0b0d10;
+  --surface: #15181d;
+  --surface-2: #1e2229;
+  --line: #262b33;
+  --fg: #f2f4f7;
+  --muted: #8b93a1;
+  color-scheme: dark;
+  --sat: env(safe-area-inset-top);
+  --sab: env(safe-area-inset-bottom);
+}
+:root.light {
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --surface-2: #eceef2;
+  --line: #dde1e7;
+  --fg: #0f1216;
+  --muted: #5f6774;
+  color-scheme: light;
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+}
+input, textarea { -webkit-user-select: text; user-select: text; font-size: 16px; }
+.tnum { font-variant-numeric: tabular-nums; }
+.pt-safe { padding-top: max(env(safe-area-inset-top), 12px); }
+.pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+@keyframes slide-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes page-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+@keyframes pop { 0% { transform: scale(.6); opacity: 0 } 60% { transform: scale(1.08); opacity: 1 } 100% { transform: scale(1) } }
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(198,244,50,.5) } 100% { box-shadow: 0 0 0 14px rgba(198,244,50,0) } }
+.anim-sheet { animation: slide-up .28s cubic-bezier(.2,.8,.2,1); }
+.anim-fade { animation: fade-in .2s ease-out; }
+.anim-page { animation: page-in .22s ease-out; }
+.anim-pop { animation: pop .45s cubic-bezier(.2,.8,.2,1); }
+.press { transition: transform .12s ease, opacity .12s ease; }
+.press:active { transform: scale(.97); opacity: .85; }

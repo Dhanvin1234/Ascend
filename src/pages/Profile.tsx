@@ -1,0 +1,30 @@
+import { useNavigate } from 'react-router-dom';
+import { Card, Page, SectionTitle } from '../components/ui';
+import { IconBook, IconChevronRight, IconSettings, IconTools, IconTrophy } from '../components/Icons';
+import { useExercises } from '../components/ExerciseList';
+
+export default function Profile() {
+  const nav = useNavigate();
+  const exercises = useExercises();
+  const items = [
+    { icon: <IconTrophy />, label: 'Strength ranks', to: '/profile/ranks' },
+    { icon: <IconBook />, label: 'Exercise library', to: '/profile/library', detail: exercises ? `${exercises.length}` : '' },
+    { icon: <IconTools />, label: 'Tools', to: '/profile/tools' },
+    { icon: <IconSettings />, label: 'Settings & backup', to: '/profile/settings' },
+  ];
+  return (
+    <Page title="Profile">
+      <SectionTitle>You</SectionTitle>
+      <Card className="p-0 divide-y divide-line overflow-hidden">
+        {items.map((it) => (
+          <button key={it.to} onClick={() => nav(it.to)} className="press w-full flex items-center gap-3 px-4 min-h-14 text-left">
+            <span className="text-accent">{it.icon}</span>
+            <span className="flex-1 font-semibold">{it.label}</span>
+            {it.detail && <span className="text-muted tnum">{it.detail}</span>}
+            <IconChevronRight className="text-muted" size={20} />
+          </button>
+        ))}
+      </Card>
+    </Page>
+  );
+}
