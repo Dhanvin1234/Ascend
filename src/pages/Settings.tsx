@@ -7,6 +7,7 @@ import { formatTime } from '../components/NumInput';
 import { Sheet } from '../components/Sheet';
 import { Button, Card, Chip, Page, SectionTitle, Segmented } from '../components/ui';
 import { IconDownload, IconUpload } from '../components/Icons';
+import { addRemindersToCalendar, askNotifications, notifyState, trainingDaysLabel, type NotifyState } from '../lib/reminders';
 
 const REST = [30, 45, 60, 90, 120, 150, 180, 240, 300];
 
@@ -63,6 +64,9 @@ export default function Settings() {
         </div>
       </Card>
 
+      <SectionTitle>Gym reminders</SectionTitle>
+      <Reminders />
+
       <SectionTitle>Feel</SectionTitle>
       <Segmented value={s.theme} onChange={(theme) => updateSettings({ theme })} options={[{ value: 'dark', label: 'Dark' }, { value: 'light', label: 'Light' }, { value: 'system', label: 'System' }]} />
       <Card className="p-0 divide-y divide-line mt-3">
@@ -102,5 +106,34 @@ export default function Settings() {
         <Button block className="mt-4" onClick={() => setMsg(null)}>OK</Button>
       </Sheet>
     </Page>
+  );
+}
+
+function Reminders() {
+  const s = useSettings();
+  const r = s.reminders ?? { enabled: false, time: '18:00' };
+  const [notif, setNotif] = useState<NotifyState>(notifyState());
+  const [cal, setCal] = useState<string | null>(null);
+  return (
+    <Card className="p-0 divide-y divide-line">
+      <Toggle label="Remind me to train" hint={`On ${trainingDaysLabel(s.weekPlan)}`} value={r.enabled} onChange={(v) => updateSettings({ reminders: { ...r, enabled: v } })} />
+      <label className="flex items-center gap-3 min-h-14 px-4">
+        <div className="flex-1 font-semibold">Time</div>
+        <input type="time" value={r.time} aria-label="Reminder time" onChange={(e) => updateSettings({ reminders: { ...r, time: e.target.value || '18:00' } })}
+          className="bg-surface-2 rounded-xl h-10 px-3 font-bold tnum outline-none [color-scheme:dark]" />
+      </label>
+      <div className="px-4 py-3">
+        <Button block className="flex items-center justify-center gap-2" disabled={!r.enabled} onClick={async () => setCal((await addRemindersToCalendar()) ? 'Sent to your Calendar. Tap "Add All" if your phone asks. If you change your split or time, add them again and delete the old ones.' : 'Plan at least one training day first.')}>
+          Add reminders to Calendar
+        </Button>
+        <div className="text-muted text-[12.5px] mt-2">{cal ?? 'Calendar alerts go off even when the app is closed, which is the most reliable way to get pinged on iPhone.'}</div>
+      </div>
+      <div className="px-4 py-3">
+        <Button block variant="secondary" disabled={notif === 'granted' || notif === 'denied' || notif === 'unsupported'} onClick={async () => setNotif(notif === 'needs-install' ? notif : await askNotifications())}>
+          {notif === 'granted' ? 'Notifications are on' : notif === 'denied' ? 'Notifications are blocked' : 'Turn on notifications'}
+        </Button>
+        <div className="text-muted text-[12.5px] mt-2">{notif === 'needs-install' ? 'Add the app to your Home Screen first; iPhone only lets installed web apps send notifications.' : notif === 'denied' ? 'Turn them on in iPhone Settings → Notifications → Potty Off.' : 'You get a nudge when you open the app on a training day and haven\'t trained yet.'}</div>
+      </div>
+    </Card>
   );
 }

@@ -14,7 +14,8 @@ An offline-first gym workout tracker that installs on your iPhone from Safari. E
 
 ## Everyday use
 
-1. The first time you open Ascend, a short guide shows you around. You can skip it, and replay it later from Profile → Replay the app guide.
+1. The first time you open the app, you set up your profile: name, units, sex, body weight, split (or build a custom one), reminder time and install. After that, an optional tour shows you around. You can replay the tour from Profile, and edit your profile there too.
+5. Gym reminders: "Add reminders to Calendar" puts a weekly repeating alert in the iPhone Calendar for each training day, and it fires even when the app is closed. With notifications turned on in the installed app, you also get a nudge when you open it on a training day you haven't trained yet. iPhone web apps cannot schedule their own notifications without a server.
 2. Pick a split on the Workout tab, such as PPL, PPL + Upper/Lower, Upper/Lower, Arnold or Batman, or give each day a workout yourself. **Calendar** lets you plan any date, either every week or just once.
 3. Each day, tap **Start today's workout** on Home. Enter the weight and reps, then tick each set. Next week those numbers are filled in for you.
 4. Inside a day, tap **⋯** on an exercise to swap, move or remove it, and tap **Add exercise** to add one.

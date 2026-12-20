@@ -3,11 +3,12 @@ import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { db } from '../db/db';
 import { useSettings } from '../hooks/useSettings';
-import { DAY_SHORT, SPLIT_TEMPLATES, applyTemplate, isOneOff, parseDay, plannedFor, todayIndex } from '../lib/weekPlan';
+import { DAY_SHORT, SPLIT_TEMPLATES, applyTemplate, deleteCustomSplit, saveCustomSplit, isOneOff, parseDay, plannedFor, todayIndex } from '../lib/weekPlan';
 import { weekStart } from '../lib/calc/dates';
 import { Sheet } from './Sheet';
 import { Card } from './ui';
-import { IconCalendar, IconCheck, IconChevronRight } from './Icons';
+import { IconCalendar, IconCheck, IconChevronRight, IconPlus, IconTrash } from './Icons';
+import { CustomSplitEditor } from './CustomSplit';
 
 /** The weekly split: one row per day, today highlighted, done days ticked. */
 export function WeekPlan() {
@@ -15,6 +16,7 @@ export function WeekPlan() {
   const s = useSettings();
   const [params, setParams] = useSearchParams();
   const [templates, setTemplatesRaw] = useState(params.get('split') === '1');
+  const [building, setBuilding] = useState<null | 'new' | { id: string; name: string; days: (string | null)[] }>(null);
   const setTemplates = (v: boolean) => { setTemplatesRaw(v); if (!v && params.has('split')) setParams({}, { replace: true }); };
   const names = useLiveQuery(async () => new Map((await db.routines.toArray()).map((r) => [r.id, r.name])), []);
   const doneDays = useLiveQuery(async () => {
@@ -58,20 +60,50 @@ export function WeekPlan() {
           })}
         </Card>
       )}
-      <Sheet open={templates} onClose={() => setTemplates(false)} title="Pick a split">
-        <div className="text-muted text-[14px] -mt-1 mb-4">Fills your week with the starter workouts. You can change any day afterwards, or build your own workouts with +.</div>
-        <div className="space-y-2">
-          {SPLIT_TEMPLATES.map((t) => (
-            <button key={t.name} onClick={async () => { await applyTemplate(t); setTemplates(false); }}
-              className="press w-full text-left rounded-2xl bg-surface-2 px-4 py-3">
-              <div className="font-bold">{t.name}</div>
-              <div className="text-muted text-[13px]">{t.description}</div>
-              <div className="flex gap-1 mt-2">
-                {t.days.map((d, i) => <span key={i} className={`flex-1 h-1.5 rounded-full ${d ? 'bg-accent' : 'bg-line'}`} />)}
-              </div>
+      <Sheet open={templates} onClose={() => { setTemplates(false); setBuilding(null); }} title={building ? 'Custom split' : 'Pick a split'} tall={!!building}>
+        {building ? (
+          <CustomSplitEditor initial={building === 'new' ? { name: 'My split', days: plan } : building} onSaved={() => { setTemplates(false); setBuilding(null); }} />
+        ) : (
+          <>
+            <button onClick={() => setBuilding('new')} className="press w-full rounded-2xl border-2 border-dashed border-accent/60 px-4 py-4 text-left mb-4">
+              <div className="font-extrabold text-accent flex items-center gap-2"><IconPlus size={18} />Build a custom split</div>
+              <div className="text-muted text-[13px] mt-0.5">Choose what you train each day, and make new workouts as you go.</div>
             </button>
-          ))}
-        </div>
+            {(s.customSplits ?? []).length > 0 && (
+              <>
+                <div className="text-[12px] font-bold uppercase tracking-[.08em] text-muted mb-2">Your splits</div>
+                <div className="space-y-2 mb-4">
+                  {(s.customSplits ?? []).map((c) => (
+                    <div key={c.id} className="rounded-2xl bg-surface-2 px-4 py-3">
+                      <div className="flex items-center gap-2">
+                        <button className="flex-1 text-left" onClick={async () => { await saveCustomSplit(c); setTemplates(false); }}>
+                          <div className="font-bold">{c.name}</div>
+                          <div className="text-muted text-[13px] truncate">{c.days.map((d, i) => (d ? `${DAY_SHORT[i]} ${names?.get(d) ?? ''}` : null)).filter(Boolean).join(' · ')}</div>
+                        </button>
+                        <button className="text-accent text-[14px] font-semibold px-2 h-9" onClick={() => setBuilding(c)}>Edit</button>
+                        <button aria-label={`Delete ${c.name}`} className="text-muted h-9 w-9 flex items-center justify-center" onClick={() => deleteCustomSplit(c.id)}><IconTrash size={18} /></button>
+                      </div>
+                      <div className="flex gap-1 mt-2">{c.days.map((d, i) => <span key={i} className={`flex-1 h-1.5 rounded-full ${d ? 'bg-accent' : 'bg-line'}`} />)}</div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+            <div className="text-[12px] font-bold uppercase tracking-[.08em] text-muted mb-2">Ready-made splits</div>
+            <div className="space-y-2">
+              {SPLIT_TEMPLATES.map((t) => (
+                <button key={t.name} onClick={async () => { await applyTemplate(t); setTemplates(false); }}
+                  className="press w-full text-left rounded-2xl bg-surface-2 px-4 py-3">
+                  <div className="font-bold">{t.name}</div>
+                  <div className="text-muted text-[13px]">{t.description}</div>
+                  <div className="flex gap-1 mt-2">
+                    {t.days.map((d, i) => <span key={i} className={`flex-1 h-1.5 rounded-full ${d ? 'bg-accent' : 'bg-line'}`} />)}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
       </Sheet>
     </div>
   );

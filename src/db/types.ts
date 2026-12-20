@@ -125,6 +125,13 @@ export interface Settings {
   weekPlan: (string | null)[];
   /** One-off plans for specific dates (YYYY-MM-DD); they win over the weekly split. null = rest. */
   dayPlans?: Record<string, string | null>;
+  /** Profile from the first-run setup. */
+  name?: string;
+  profileDone?: boolean;
+  /** Gym reminders: time of day (HH:MM, local) on planned training days. */
+  reminders?: { enabled: boolean; time: string };
+  /** Splits the user built themselves (routine id or null per weekday, Monday first). */
+  customSplits?: { id: string; name: string; days: (string | null)[] }[];
 }
 
 export interface Meta {

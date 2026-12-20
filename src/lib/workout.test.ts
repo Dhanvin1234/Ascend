@@ -172,3 +172,37 @@ describe('rank groups', () => {
     for (const [g, m] of Object.entries(GROUP_EXERCISES)) for (const id of Object.keys(m)) expect(ids.has(id), `${g}: ${id}`).toBe(true);
   });
 });
+
+describe('reminders and custom splits', () => {
+  it('builds a weekly calendar file for each training day', async () => {
+    const { buildIcs } = await import('./reminders');
+    const ics = buildIcs({ weekPlan: ['a', null, 'b', null, null, null, null], reminders: { enabled: true, time: '18:30' } },
+      new Map([['a', 'Push'], ['b', 'Legs']]), 'https://x.test/', new Date(2026, 11, 20, 12)); // Sunday
+    expect(ics.match(/BEGIN:VEVENT/g)!.length).toBe(2);
+    expect(ics).toContain('RRULE:FREQ=WEEKLY;BYDAY=MO');
+    expect(ics).toContain('DTSTART:20261221T183000'); // next Monday
+    expect(ics).toContain('DTSTART:20261223T183000'); // next Wednesday
+    expect(ics).toContain('TRIGGER:PT0M');
+  });
+  it('nudges only after the time, on a planned day, before training', async () => {
+    const { pendingNudge } = await import('./reminders');
+    const { setDate } = await import('./weekPlan');
+    await db.settings.update('settings', { reminders: { enabled: true, time: '18:00' } });
+    const day = new Date(2026, 11, 21, 19, 0);
+    await setDate('2026-12-21', 'starter-ppl-push');
+    expect((await pendingNudge(day))?.workout).toBe('Push');
+    expect(await pendingNudge(new Date(2026, 11, 21, 17, 0))).toBeNull();
+    expect(await pendingNudge(new Date(2026, 11, 22, 19, 0))).toBeNull(); // nothing planned that day
+  });
+  it('saves a custom split and applies it', async () => {
+    const { saveCustomSplit, createEmptyRoutine } = await import('./weekPlan');
+    const id = await createEmptyRoutine('Chest');
+    const c = await saveCustomSplit({ name: 'Bro split', days: [id, null, 'starter-ppl-legs', null, null, null, null] });
+    const s = (await db.settings.get('settings'))!;
+    expect(s.customSplits).toHaveLength(1);
+    expect(s.weekPlan[0]).toBe(id);
+    expect(s.weeklyGoal).toBe(2);
+    await saveCustomSplit({ ...c, name: 'Bro split v2' });
+    expect((await db.settings.get('settings'))!.customSplits).toHaveLength(1);
+  });
+});

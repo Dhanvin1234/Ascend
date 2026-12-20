@@ -17,7 +17,9 @@ setupPwa();
 seed()
   .then(async () => {
     // Automated checks skip the first-run guide unless they ask for it with ?e2e&tour.
-    if (location.search.includes('e2e') && !location.search.includes('tour')) await db.settings.update('settings', { onboarded: true });
+    if (location.search.includes('e2e') && !location.search.includes('setup')) {
+      await db.settings.update('settings', { profileDone: true, name: 'Tester', ...(location.search.includes('tour') ? {} : { onboarded: true }) });
+    }
   })
   .catch((e) => console.error('Seed failed', e))
   .finally(() => {

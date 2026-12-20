@@ -1,13 +1,19 @@
 import { useNavigate } from 'react-router-dom';
 import { Card, Page, SectionTitle } from '../components/ui';
 import { IconBook, IconChevronRight, IconPlay, IconSettings, IconTools, IconTrophy } from '../components/Icons';
-import { updateSettings } from '../hooks/useSettings';
+import { updateSettings, useSettings } from '../hooks/useSettings';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from '../db/db';
+import { formatWeight } from '../lib/calc/units';
+import { formatClock } from '../lib/reminders';
 import { InstallCard } from '../components/InstallCard';
 import { useExercises } from '../components/ExerciseList';
 
 export default function Profile() {
   const nav = useNavigate();
   const exercises = useExercises();
+  const s = useSettings();
+  const bw = useLiveQuery(() => db.bodyWeights.orderBy('date').last(), []);
   const items = [
     { icon: <IconTrophy />, label: 'Strength ranks', to: '/profile/ranks' },
     { icon: <IconBook />, label: 'Exercise library', to: '/profile/library', detail: exercises ? `${exercises.length}` : '' },
@@ -16,6 +22,14 @@ export default function Profile() {
   ];
   return (
     <Page title="Profile">
+      <Card className="flex items-center gap-4 mt-2">
+        <div className="h-16 w-16 rounded-full bg-accent text-accent-ink text-[28px] font-black flex items-center justify-center">{(s.name || '?').slice(0, 1).toUpperCase()}</div>
+        <div className="flex-1 min-w-0">
+          <div className="text-[22px] font-extrabold truncate">{s.name || 'Your profile'}</div>
+          <div className="text-muted text-[14px]">{[s.sex === 'male' ? 'Male' : s.sex === 'female' ? 'Female' : null, bw ? formatWeight(bw.weightKg, s.unit) : null, s.reminders?.enabled ? `Reminders ${formatClock(s.reminders.time)}` : null].filter(Boolean).join(' · ')}</div>
+        </div>
+        <button className="text-accent font-semibold text-[15px] px-2 h-10" onClick={() => updateSettings({ profileDone: false })}>Edit</button>
+      </Card>
       <SectionTitle>You</SectionTitle>
       <Card className="p-0 divide-y divide-line overflow-hidden">
         {items.map((it) => (

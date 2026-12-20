@@ -89,3 +89,28 @@ export async function setWeekdayFrom(key: string, routineId: string | null) {
   const s = await db.settings.get('settings');
   if (s?.dayPlans && key in s.dayPlans) await clearDate(key);
 }
+
+/** Save (or update) a custom split and make it this week's plan. */
+export async function saveCustomSplit(split: { id?: string; name: string; days: (string | null)[] }) {
+  const s = await db.settings.get('settings');
+  const list = [...(s?.customSplits ?? [])];
+  const id = split.id ?? `custom-${Date.now().toString(36)}`;
+  const entry = { id, name: split.name.trim() || 'My split', days: split.days.slice(0, 7) };
+  const at = list.findIndex((x) => x.id === id);
+  if (at >= 0) list[at] = entry; else list.push(entry);
+  await updateSettings({ customSplits: list, weekPlan: entry.days, weeklyGoal: Math.max(1, entry.days.filter(Boolean).length) });
+  return entry;
+}
+
+export async function deleteCustomSplit(id: string) {
+  const s = await db.settings.get('settings');
+  await updateSettings({ customSplits: (s?.customSplits ?? []).filter((x) => x.id !== id) });
+}
+
+/** Creates an empty workout the user fills in later (from the day screen). */
+export async function createEmptyRoutine(name: string): Promise<string> {
+  const all = await db.routines.toArray();
+  const id = `r-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  await db.routines.put({ id, name: name.trim() || 'New workout', notes: '', order: Math.max(-1, ...all.map((r) => r.order)) + 1, exercises: [] });
+  return id;
+}

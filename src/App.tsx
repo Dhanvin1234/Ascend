@@ -18,6 +18,8 @@ import Ranks from './pages/Ranks';
 import Tools from './pages/Tools';
 import SettingsPage from './pages/Settings';
 import { Tour } from './components/Tour';
+import { Onboarding } from './components/Onboarding';
+import { Nudger } from './components/Nudger';
 import { RankUp } from './components/RankUp';
 import PlanCalendar from './pages/PlanCalendar';
 import DayPlan from './pages/DayPlan';
@@ -58,7 +60,9 @@ export default function App() {
   return (
     <HashRouter>
       <ScrollToTop />
+      <Onboarding />
       <Tour />
+      <Nudger />
       <RankUp />
       <main className="min-h-full">
         <Routes>
