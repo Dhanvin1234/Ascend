@@ -16,8 +16,8 @@ export default defineConfig({
       injectRegister: false,
       includeAssets: ['favicon.svg', 'icons/*.png', 'splash/*.png'],
       manifest: {
-        name: 'Ascend: Workout Tracker',
-        short_name: 'Ascend',
+        name: 'Potty Off: Workout Tracker',
+        short_name: 'Potty Off',
         description: 'Offline gym workout tracker. Your data stays on your phone.',
         id: base,
         start_url: base,

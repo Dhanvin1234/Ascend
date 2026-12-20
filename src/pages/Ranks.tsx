@@ -39,7 +39,7 @@ export function RankHero({ score, lifts }: { score: number; lifts: number }) {
         <div className="text-muted text-[12px] font-bold uppercase tracking-[.16em] mt-2">Overall rank</div>
         <div className="text-[40px] font-black leading-none mt-1 tracking-tight" style={{ color }}>{d.label}</div>
         <div className="mt-3 inline-flex items-baseline gap-1.5 rounded-full bg-bg/60 border border-line px-4 py-1.5">
-          <span className="text-[22px] font-extrabold tnum">{pts}</span><span className="text-muted text-[13px] font-semibold">/ 1000 Ascend Score</span>
+          <span className="text-[22px] font-extrabold tnum">{pts}</span><span className="text-muted text-[13px] font-semibold">/ 1000 Strength Score</span>
         </div>
         <div className="mt-5"><ProgressBar value={within} color={color} /></div>
         <div className="flex justify-between text-[12px] mt-1.5 text-muted font-semibold">
@@ -165,7 +165,7 @@ export default function Ranks() {
           <SectionTitle right={<button className="text-accent text-[14px] font-semibold" onClick={() => setShowTable(!showTable)}>{showTable ? 'Hide' : 'Show'}</button>}>How ranks work</SectionTitle>
           {showTable && ranks.sex && (
             <Card className="overflow-x-auto p-3">
-              <div className="text-[13px] mb-3 leading-snug">Each muscle group takes your best estimated 1RM from the last 90 days (dumbbells count per hand and are converted), divided by your body weight. Seven tiers, each split into III, II and I. Your overall rank is the average of your groups, and the Ascend Score runs from 0 to 1000.</div>
+              <div className="text-[13px] mb-3 leading-snug">Each muscle group takes your best estimated 1RM from the last 90 days (dumbbells count per hand and are converted), divided by your body weight. Seven tiers, each split into III, II and I. Your overall rank is the average of your groups, and the Strength Score runs from 0 to 1000.</div>
               <table className="w-full text-[12px] tnum">
                 <thead><tr className="text-muted"><th className="text-left font-semibold py-1">× BW</th>{TIERS.slice(1).map((t) => <th key={t} className="font-semibold px-1" style={{ color: TIER_COLORS[t] }}>{t}</th>)}</tr></thead>
                 <tbody>

@@ -60,7 +60,7 @@ export async function renderShareCard(w: Workout, unit: Unit): Promise<Blob> {
 
   // Header
   drawMark(ctx, 80, 72, 72);
-  ctx.fillStyle = '#F2F4F7'; ctx.font = font(800, 52); ctx.fillText('Ascend', 166, 126);
+  ctx.fillStyle = '#F2F4F7'; ctx.font = font(800, 52); ctx.fillText('Potty Off', 166, 126);
   ctx.fillStyle = '#8B93A1'; ctx.font = font(600, 32);
   const date = new Date(w.startedAt).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
   ctx.textAlign = 'right'; ctx.fillText(date, W - 80, 120); ctx.textAlign = 'left';
@@ -105,7 +105,7 @@ export async function renderShareCard(w: Workout, unit: Unit): Promise<Blob> {
   if (w.exercises.length > list.length) { ctx.fillStyle = '#8B93A1'; ctx.font = font(600, 30); ctx.fillText(`+${w.exercises.length - list.length} more`, 80, y); }
 
   ctx.fillStyle = '#8B93A1'; ctx.font = font(600, 26); ctx.textAlign = 'center';
-  ctx.fillText('Logged with Ascend', W / 2, H - 50); ctx.textAlign = 'left';
+  ctx.fillText('Logged with Potty Off', W / 2, H - 50); ctx.textAlign = 'left';
 
   return new Promise((res) => canvas.toBlob((b) => res(b!), 'image/png'));
 }

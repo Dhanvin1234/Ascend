@@ -81,7 +81,7 @@ export default function Settings() {
         <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" aria-label="Backup file" onChange={(e) => onFile(e.target.files?.[0])} />
       </Card>
 
-      <div className="text-center text-muted text-[12px] mt-10">Ascend · offline-first · no account, no tracking</div>
+      <div className="text-center text-muted text-[12px] mt-10">Potty Off · offline-first · no account, no tracking</div>
 
       <Sheet open={!!pending} onClose={() => setPending(null)} title="Import backup">
         {pending && (() => {

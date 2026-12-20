@@ -19,8 +19,8 @@ const standalone = () =>
 
 function steps(): Step[] {
   const all: Step[] = [
-    { route: '/', title: 'Welcome to Ascend', text: 'A 30-second tour of how it works. Everything you log stays on this phone, no account needed.' },
-    { route: '/', install: true, target: 'install', title: 'Put it on your Home Screen', text: 'Follow the steps on this card: Share, then Add to Home Screen. Ascend then opens full screen like a normal app and works offline in the gym.' },
+    { route: '/', title: 'Welcome to Potty Off', text: 'A 30-second tour of how it works. Everything you log stays on this phone, no account needed.' },
+    { route: '/', install: true, target: 'install', title: 'Put it on your Home Screen', text: 'Follow the steps on this card: Share, then Add to Home Screen. Potty Off then opens full screen like a normal app and works offline in the gym.' },
     { route: '/workout', target: 'week', title: '1. Pick your split', text: 'Tap "Pick a split" for Push / Pull / Legs, Upper / Lower, Arnold, Batman and more. Or tap any day to choose its workout yourself.' },
     { route: '/workout', target: 'calendar', title: '2. Plan on the calendar', text: 'See every date of the month. Change a day for every week, or just once.' },
     { route: '/', target: 'today', title: "3. Start today's workout", text: 'Each day, open the app and tap the big button. It already knows which workout is today.' },

@@ -1,4 +1,4 @@
-# Ascend
+# Potty Off
 
 An offline-first gym workout tracker that installs on your iPhone from Safari. Everything is stored on the phone (IndexedDB via Dexie). No account, no server, no tracking.
 

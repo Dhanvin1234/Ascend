@@ -35,7 +35,7 @@ export async function exportData(): Promise<Backup> {
 }
 
 export function backupFileName(d = new Date()): string {
-  return `ascend-backup-${d.toISOString().slice(0, 10)}.json`;
+  return `potty-off-backup-${d.toISOString().slice(0, 10)}.json`;
 }
 
 export async function downloadBackup(): Promise<void> {
@@ -46,7 +46,7 @@ export async function downloadBackup(): Promise<void> {
   const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
   // On iPhone the share sheet offers "Save to Files", which is the most reliable path.
   if (nav.share && nav.canShare?.({ files: [file] })) {
-    try { await nav.share({ files: [file], title: 'Ascend backup' }); await db.meta.put({ key: 'lastBackup', value: Date.now() }); return; }
+    try { await nav.share({ files: [file], title: 'Potty Off backup' }); await db.meta.put({ key: 'lastBackup', value: Date.now() }); return; }
     catch (e) { if ((e as Error).name === 'AbortError') return; }
   }
   const url = URL.createObjectURL(blob);
@@ -62,8 +62,8 @@ export function parseBackup(text: string): Backup {
   let raw: unknown;
   try { raw = JSON.parse(text); } catch { throw new BackupError('That file is not valid JSON.'); }
   const b = raw as Partial<Backup>;
-  if (!b || b.app !== 'ascend' || typeof b.tables !== 'object' || !b.tables) throw new BackupError('That file is not an Ascend backup.');
-  if ((b.schemaVersion ?? 0) > SCHEMA_VERSION) throw new BackupError('This backup was made by a newer version of Ascend. Update the app first.');
+  if (!b || b.app !== 'ascend' || typeof b.tables !== 'object' || !b.tables) throw new BackupError('That file is not a Potty Off backup.');
+  if ((b.schemaVersion ?? 0) > SCHEMA_VERSION) throw new BackupError('This backup was made by a newer version of Potty Off. Update the app first.');
   const t = b.tables as Partial<Backup['tables']>;
   const arr = <T,>(x: T[] | undefined): T[] => (Array.isArray(x) ? x : []);
   const tables: Backup['tables'] = {

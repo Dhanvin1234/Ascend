@@ -103,10 +103,10 @@ describe('backup', () => {
     expect((await db.exercises.get('custom-1'))?.name).toBe('My Lift');
     expect(await db.personalRecords.where('workoutId').equals('x2').count()).toBeGreaterThan(0);
   });
-  it('rejects files that are not Ascend backups', async () => {
+  it('rejects files that are not Potty Off backups', async () => {
     const { parseBackup } = await import('./backup');
     expect(() => parseBackup('nope')).toThrow(/valid JSON/);
-    expect(() => parseBackup('{"app":"other"}')).toThrow(/not an Ascend backup/);
+    expect(() => parseBackup('{"app":"other"}')).toThrow(/not a Potty Off backup/);
   });
 });
 

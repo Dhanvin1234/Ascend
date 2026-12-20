@@ -13,7 +13,7 @@ export function Wordmark() {
   return (
     <div className="flex items-center gap-2">
       <LogoMark size={26} />
-      <span className="text-[22px] font-extrabold tracking-tight">Ascend</span>
+      <span className="text-[22px] font-extrabold tracking-tight">Potty Off</span>
     </div>
   );
 }

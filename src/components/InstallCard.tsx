@@ -40,18 +40,18 @@ export function InstallCard({ dismissible = true }: { dismissible?: boolean }) {
       <div className="flex items-center gap-3 pr-8">
         <div className="h-12 w-12 rounded-[14px] bg-bg border border-line flex items-center justify-center"><LogoMark size={30} /></div>
         <div>
-          <div className="font-extrabold text-[18px] leading-tight">Get Ascend as an app</div>
+          <div className="font-extrabold text-[18px] leading-tight">Get Potty Off as an app</div>
           <div className="text-muted text-[13px]">Full screen, works offline, one tap from your Home Screen.</div>
         </div>
       </div>
 
       {canPrompt ? (
-        <button className="press mt-4 w-full h-14 rounded-2xl bg-accent text-accent-ink text-[17px] font-extrabold" onClick={() => installPrompt.run()}>Install Ascend</button>
+        <button className="press mt-4 w-full h-14 rounded-2xl bg-accent text-accent-ink text-[17px] font-extrabold" onClick={() => installPrompt.run()}>Install Potty Off</button>
       ) : p === 'ios-safari' || p === 'ios-other' ? (
         <div className="mt-4 space-y-3">
           <Step n={1}>Tap the Share button <Pill><IconShare size={16} /></Pill> {p === 'ios-safari' ? 'at the bottom of Safari' : 'next to the address bar'}.</Step>
           <Step n={2}>Scroll down and tap <Pill><IconPlus size={14} />Add to Home Screen</Pill></Step>
-          <Step n={3}>Tap <b>Add</b>. Then open Ascend from your Home Screen.</Step>
+          <Step n={3}>Tap <b>Add</b>. Then open Potty Off from your Home Screen.</Step>
         </div>
       ) : p === 'android' ? (
         <div className="mt-4 space-y-3">
@@ -60,7 +60,7 @@ export function InstallCard({ dismissible = true }: { dismissible?: boolean }) {
         </div>
       ) : (
         <div className="mt-4 flex items-center gap-4">
-          {qr && <img src={qr} alt="QR code for the Ascend link" className="h-32 w-32 rounded-xl bg-white p-1" />}
+          {qr && <img src={qr} alt="QR code for the Potty Off link" className="h-32 w-32 rounded-xl bg-white p-1" />}
           <div className="space-y-2.5 flex-1">
             <Step n={1}>Scan this with your iPhone camera to open it in Safari.</Step>
             <Step n={2}>Tap Share <Pill><IconShare size={16} /></Pill> then <b>Add to Home Screen</b>.</Step>
