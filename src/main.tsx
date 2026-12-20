@@ -9,6 +9,9 @@ import { recomputeAllPrs } from './lib/workout';
 // Test hook for automated browser checks only (?e2e in the URL).
 if (location.search.includes('e2e')) Object.assign(window, { ascend: { db, recomputeAllPrs } });
 
+// Ask the browser to keep our storage even under disk pressure.
+void navigator.storage?.persist?.().catch(() => {});
+
 seed()
   .catch((e) => console.error('Seed failed', e))
   .finally(() => {
