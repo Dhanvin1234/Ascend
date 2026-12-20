@@ -18,6 +18,7 @@ import { ProgressBar } from './Ranks';
 import { Button, Card, SectionTitle } from '../components/ui';
 import { IconCalendar, IconChevronRight, IconFlame, IconPlay } from '../components/Icons';
 import { TodayHero } from '../components/TodayHero';
+import { InstallCard } from '../components/InstallCard';
 
 export default function Home() {
   const nav = useNavigate();
@@ -45,6 +46,7 @@ export default function Home() {
       <div className="text-muted text-[15px] mt-4">{greeting}</div>
       <h1 className="text-[30px] font-extrabold tracking-tight leading-tight">{active ? 'Workout in progress' : goalHit ? 'Goal smashed. Keep climbing.' : 'Ready to climb?'}</h1>
 
+      <InstallCard />
       <TodayHero />
 
       <Card className="mt-4 flex items-center gap-5">

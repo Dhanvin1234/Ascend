@@ -20,13 +20,13 @@ const standalone = () =>
 function steps(): Step[] {
   const all: Step[] = [
     { route: '/', title: 'Welcome to Ascend', text: 'A 30-second tour of how it works. Everything you log stays on this phone, no account needed.' },
-    { route: '/', install: true, title: 'Put it on your Home Screen', text: 'In Safari, tap the Share button, then "Add to Home Screen". Ascend then opens full screen like a normal app and works offline in the gym.' },
+    { route: '/', install: true, target: 'install', title: 'Put it on your Home Screen', text: 'Follow the steps on this card: Share, then Add to Home Screen. Ascend then opens full screen like a normal app and works offline in the gym.' },
     { route: '/workout', target: 'week', title: '1. Pick your split', text: 'Tap "Pick a split" for Push / Pull / Legs, Upper / Lower, Arnold, Batman and more. Or tap any day to choose its workout yourself.' },
     { route: '/workout', target: 'calendar', title: '2. Plan on the calendar', text: 'See every date of the month. Change a day for every week, or just once.' },
     { route: '/', target: 'today', title: "3. Start today's workout", text: 'Each day, open the app and tap the big button. It already knows which workout is today.' },
     { route: '/', title: '4. Log as you lift', text: 'Type the weight and reps for each set and tick the box when it\'s done. A rest timer starts on its own. Next week your numbers are filled in for you.' },
     { route: '/', target: 'tab-progress', title: '5. Watch yourself climb', text: 'History shows every workout. Progress has your PRs, charts, body weight and strength ranks.' },
-    { route: '/', target: 'tab-profile', title: '6. Keep a backup', text: 'Profile → Settings & backup lets you export your data. You can replay this guide from Profile any time.' },
+    { route: '/', target: 'tab-profile', title: '6. Keep a backup', text: 'Tap Profile for Settings & backup, where you can export your data. You can replay this guide from Profile any time.' },
   ];
   return all.filter((s) => !s.install || !standalone());
 }
@@ -72,15 +72,21 @@ export function Tour() {
 
   if (!show) return null;
   const last = i >= list.length - 1;
-  const finish = async () => { await updateSettings({ onboarded: true }); nav('/'); };
+  const finish = async (to = '/') => { await updateSettings({ onboarded: true }); nav(to); };
   const pad = 8;
   const cardTop = rect ? rect.top + rect.height / 2 > window.innerHeight * 0.5 : false;
 
   return (
     <div className="fixed inset-0 z-[100]" role="dialog" aria-modal="true" aria-label="App guide">
       {rect ? (
-        <div className="absolute rounded-2xl border-2 border-accent transition-all duration-300 pointer-events-none"
-          style={{ left: rect.left - pad, top: rect.top - pad, width: rect.width + pad * 2, height: rect.height + pad * 2, boxShadow: '0 0 0 9999px rgba(0,0,0,.72)' }} />
+        <>
+          <div className="absolute rounded-2xl border-2 border-accent transition-all duration-300 pointer-events-none"
+            style={{ left: rect.left - pad, top: rect.top - pad, width: rect.width + pad * 2, height: rect.height + pad * 2, boxShadow: '0 0 0 9999px rgba(0,0,0,.72)' }} />
+          {/* The lit-up spot is tappable: it moves the guide on (the last one opens Profile). */}
+          <button aria-label={`${step.title}: continue`} className="absolute rounded-2xl"
+            style={{ left: rect.left - pad, top: rect.top - pad, width: rect.width + pad * 2, height: rect.height + pad * 2 }}
+            onClick={() => (last ? finish(step.target === 'tab-profile' ? '/profile' : '/') : setI(i + 1))} />
+        </>
       ) : (
         <div className="absolute inset-0 bg-black/75" />
       )}
@@ -88,7 +94,7 @@ export function Tour() {
         rounded-[24px] bg-surface border border-line p-5 shadow-2xl anim-page`}>
         <div className="flex items-center justify-between">
           <div className="flex gap-1.5">{list.map((_, k) => <span key={k} className={`h-1.5 rounded-full transition-all ${k === i ? 'w-5 bg-accent' : 'w-1.5 bg-line'}`} />)}</div>
-          {!last && <button className="text-muted text-[15px] font-semibold px-2 min-h-9" onClick={finish}>Skip guide</button>}
+          {!last && <button className="text-muted text-[15px] font-semibold px-2 min-h-9" onClick={() => finish(location.hash.replace(/^#/, '') || '/')}>Skip guide</button>}
         </div>
         {i === 0 && <div className="mt-4"><LogoMark size={48} /></div>}
         {step.install && <div className="mt-4 h-12 w-12 rounded-2xl bg-surface-2 text-info flex items-center justify-center"><IconShare size={26} /></div>}
@@ -96,7 +102,7 @@ export function Tour() {
         <div className="text-muted text-[15px] mt-1.5 leading-snug">{step.text}</div>
         <div className="flex gap-3 mt-5">
           {i > 0 && <button className="press flex-1 h-12 rounded-xl bg-surface-2 font-semibold" onClick={() => setI(i - 1)}>Back</button>}
-          <button className="press flex-[2] h-12 rounded-xl bg-accent text-accent-ink font-extrabold" onClick={() => (last ? finish() : setI(i + 1))}>
+          <button className="press flex-[2] h-12 rounded-xl bg-accent text-accent-ink font-extrabold" onClick={() => (last ? finish(step.target === 'tab-profile' ? '/profile' : '/') : setI(i + 1))}>
             {last ? "Let's go" : i === 0 ? 'Show me' : 'Next'}
           </button>
         </div>

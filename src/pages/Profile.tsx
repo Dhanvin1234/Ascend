@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { Card, Page, SectionTitle } from '../components/ui';
 import { IconBook, IconChevronRight, IconPlay, IconSettings, IconTools, IconTrophy } from '../components/Icons';
 import { updateSettings } from '../hooks/useSettings';
+import { InstallCard } from '../components/InstallCard';
 import { useExercises } from '../components/ExerciseList';
 
 export default function Profile() {
@@ -26,6 +27,7 @@ export default function Profile() {
           </button>
         ))}
       </Card>
+      <InstallCard dismissible={false} />
       <SectionTitle>Help</SectionTitle>
       <Card className="p-0 overflow-hidden">
         <button onClick={() => updateSettings({ onboarded: false })} className="press w-full flex items-center gap-3 px-4 min-h-14 text-left">
