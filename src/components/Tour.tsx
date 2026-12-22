@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { db } from '../db/db';
 import { updateSettings } from '../hooks/useSettings';
-import { LogoMark } from './Logo';
+import { Buddy, type Mood } from './Buddy';
 import { IconShare } from './Icons';
 
 interface Step {
@@ -29,6 +29,8 @@ function steps(): Step[] {
   ];
   return all.filter((s) => !s.install || !standalone());
 }
+
+const TOUR_MOODS: Mood[] = ['wink', 'happy', 'happy', 'hype', 'proud', 'flex', 'chill'];
 
 /** First-run guided tour with spotlight, Back/Next and Skip. Shows while settings.onboarded is false. */
 export function Tour() {
@@ -95,10 +97,14 @@ export function Tour() {
           <div className="flex gap-1.5">{list.map((_, k) => <span key={k} className={`h-1.5 rounded-full transition-all ${k === i ? 'w-5 bg-accent' : 'w-1.5 bg-line'}`} />)}</div>
           {!last && <button className="text-muted text-[15px] font-semibold px-2 min-h-9" onClick={() => finish(location.hash.replace(/^#/, '') || '/')}>Skip guide</button>}
         </div>
-        {i === 0 && <div className="mt-4"><LogoMark size={48} /></div>}
         {step.install && <div className="mt-4 h-12 w-12 rounded-2xl bg-surface-2 text-info flex items-center justify-center"><IconShare size={26} /></div>}
-        <div className="text-[22px] font-extrabold mt-3 leading-tight">{step.title}</div>
-        <div className="text-muted text-[15px] mt-1.5 leading-snug">{step.text}</div>
+        <div className="flex items-start gap-3 mt-3">
+          <div className="shrink-0 -ml-1"><Buddy mood={TOUR_MOODS[i % TOUR_MOODS.length]} size={62} bob /></div>
+          <div className="flex-1">
+            <div className="text-[21px] font-extrabold leading-tight">{step.title}</div>
+            <div className="text-muted text-[15px] mt-1.5 leading-snug">{step.text}</div>
+          </div>
+        </div>
         <div className="flex gap-3 mt-5">
           {i > 0 && <button className="press flex-1 h-12 rounded-xl bg-surface-2 font-semibold" onClick={() => setI(i - 1)}>Back</button>}
           <button className="press flex-[2] h-12 rounded-xl bg-accent text-accent-ink font-extrabold" onClick={() => (last ? finish(step.target === 'tab-profile' ? '/profile' : '/') : setI(i + 1))}>

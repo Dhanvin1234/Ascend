@@ -10,7 +10,7 @@ export const TIER_COLORS: Record<Tier, string> = {
   Crag: '#E7B93E',
   Peak: '#4FD1C5',
   Summit: '#7C9CFF',
-  Apex: '#C6F432',
+  Apex: '#FF4D8D',
 };
 
 export const RANK_LIFT_LABELS: Record<RankLift, string> = {

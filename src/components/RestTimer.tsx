@@ -1,3 +1,4 @@
+import { ACCENT } from '../lib/theme';
 import { useEffect, useRef, useState } from 'react';
 import type { Workout } from '../db/types';
 import { useNow } from '../hooks/useNow';
@@ -51,7 +52,7 @@ export function RestTimer({ workout }: { workout: Workout }) {
         <span className="relative h-6 w-6">
           <svg viewBox="0 0 24 24" className="-rotate-90 absolute inset-0">
             <circle cx="12" cy="12" r="10" stroke="currentColor" strokeOpacity=".2" strokeWidth="3" fill="none" />
-            <circle cx="12" cy="12" r="10" stroke={over ? 'currentColor' : '#C6F432'} strokeWidth="3" fill="none" strokeDasharray={62.8} strokeDashoffset={62.8 * (1 - pct)} strokeLinecap="round" />
+            <circle cx="12" cy="12" r="10" stroke={over ? 'currentColor' : ACCENT} strokeWidth="3" fill="none" strokeDasharray={62.8} strokeDashoffset={62.8 * (1 - pct)} strokeLinecap="round" />
           </svg>
         </span>
         <span className="tnum text-[17px]">{over ? 'Rest over' : formatTime(remaining)}</span>

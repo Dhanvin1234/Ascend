@@ -1,3 +1,4 @@
+import { ACCENT } from '../lib/theme';
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
 export interface Point { x: number; y: number; label?: string }
@@ -31,17 +32,17 @@ export function LineTime({ data, unit, height = 200 }: { data: Point[]; unit: st
         <AreaChart data={data} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
           <defs>
             <linearGradient id="g-accent" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#C6F432" stopOpacity={0.28} />
-              <stop offset="100%" stopColor="#C6F432" stopOpacity={0} />
+              <stop offset="0%" stopColor={ACCENT} stopOpacity={0.28} />
+              <stop offset="100%" stopColor={ACCENT} stopOpacity={0} />
             </linearGradient>
           </defs>
           <CartesianGrid vertical={false} stroke="var(--line)" strokeDasharray="0" />
           <XAxis dataKey="x" type="number" scale="time" domain={['dataMin', 'dataMax']} tickFormatter={fmtDate} {...axis} minTickGap={28} />
           <YAxis domain={[Math.floor(min - pad), Math.ceil(max + pad)]} {...axis} width={44} allowDecimals={false} />
           <Tooltip content={<TipBox unit={unit} />} cursor={{ stroke: 'var(--muted)', strokeDasharray: '3 3' }} />
-          <Area type="monotone" dataKey="y" stroke="#C6F432" strokeWidth={2} fill="url(#g-accent)"
-            dot={data.length <= 20 ? { r: 4, fill: '#C6F432', stroke: 'var(--surface)', strokeWidth: 2 } : false}
-            activeDot={{ r: 6, fill: '#C6F432', stroke: 'var(--surface)', strokeWidth: 2 }} isAnimationActive={false} />
+          <Area type="monotone" dataKey="y" stroke={ACCENT} strokeWidth={2} fill="url(#g-accent)"
+            dot={data.length <= 20 ? { r: 4, fill: ACCENT, stroke: 'var(--surface)', strokeWidth: 2 } : false}
+            activeDot={{ r: 6, fill: ACCENT, stroke: 'var(--surface)', strokeWidth: 2 }} isAnimationActive={false} />
         </AreaChart>
       </ResponsiveContainer>
     </div>
@@ -59,7 +60,7 @@ export function Bars({ data, unit, height = 200 }: { data: Point[]; unit: string
           <XAxis dataKey="label" {...axis} interval="preserveStartEnd" minTickGap={8} />
           <YAxis {...axis} width={44} allowDecimals={false} />
           <Tooltip content={<TipBox unit={unit} />} cursor={{ fill: 'var(--surface-2)' }} />
-          <Bar dataKey="y" fill="#C6F432" radius={[4, 4, 0, 0]} maxBarSize={22} isAnimationActive={false} />
+          <Bar dataKey="y" fill={ACCENT} radius={[4, 4, 0, 0]} maxBarSize={22} isAnimationActive={false} />
         </BarChart>
       </ResponsiveContainer>
     </div>

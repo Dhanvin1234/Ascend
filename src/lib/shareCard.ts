@@ -5,7 +5,7 @@ import { formatWeight, type Unit } from './calc/units';
 import { completedSetCount, workoutVolumeKg } from './calc/volume';
 
 const W = 1080, H = 1350;
-const ACCENT = '#C6F432';
+import { ACCENT, BG } from './theme';
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
@@ -49,13 +49,13 @@ export async function renderShareCard(w: Workout, unit: Unit): Promise<Blob> {
   const font = (weight: number, size: number) => `${weight} ${size}px -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif`;
 
   // Background with peaks
-  ctx.fillStyle = '#0B0D10'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
   const g = ctx.createRadialGradient(W * 0.85, 0, 50, W * 0.85, 0, 900);
-  g.addColorStop(0, 'rgba(198,244,50,0.22)'); g.addColorStop(1, 'rgba(198,244,50,0)');
+  g.addColorStop(0, 'rgba(255,122,61,0.22)'); g.addColorStop(1, 'rgba(255,122,61,0)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = '#12151A';
   ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, H - 130); ctx.lineTo(260, H - 230); ctx.lineTo(420, H - 170); ctx.lineTo(640, H - 290); ctx.lineTo(860, H - 190); ctx.lineTo(W, H - 250); ctx.lineTo(W, H); ctx.fill();
-  ctx.strokeStyle = 'rgba(198,244,50,0.35)'; ctx.lineWidth = 4; ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(255,122,61,0.35)'; ctx.lineWidth = 4; ctx.lineJoin = 'round';
   ctx.beginPath(); ctx.moveTo(0, H - 130); ctx.lineTo(260, H - 230); ctx.lineTo(420, H - 170); ctx.lineTo(640, H - 290); ctx.lineTo(860, H - 190); ctx.lineTo(W, H - 250); ctx.stroke();
 
   // Header

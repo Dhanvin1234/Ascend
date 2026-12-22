@@ -27,7 +27,7 @@ export function InstallCard({ dismissible = true }: { dismissible?: boolean }) {
   const p = platform();
   const url = location.origin + location.pathname;
   useEffect(() => {
-    if (p === 'desktop') QRCode.toDataURL(url, { margin: 1, width: 360, color: { dark: '#0b0d10', light: '#ffffff' } }).then(setQr).catch(() => {});
+    if (p === 'desktop') QRCode.toDataURL(url, { margin: 1, width: 360, color: { dark: '#100e1f', light: '#ffffff' } }).then(setQr).catch(() => {});
   }, [p, url]);
   if (isStandalone() || hidden) return null;
 

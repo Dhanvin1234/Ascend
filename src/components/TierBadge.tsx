@@ -1,3 +1,4 @@
+import { BG } from '../lib/theme';
 import { TIERS, TIER_COLORS, type Tier } from '../lib/calc/ranks';
 
 /**
@@ -17,7 +18,7 @@ export function TierBadge({ tier, size = 64, locked, division, glow }: { tier: T
         <linearGradient id={`${id}-f`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor={c} stopOpacity=".55" />
           <stop offset=".55" stopColor={c} stopOpacity=".16" />
-          <stop offset="1" stopColor="#0b0d10" stopOpacity=".9" />
+          <stop offset="1" stopColor={BG} stopOpacity=".9" />
         </linearGradient>
         <linearGradient id={`${id}-m`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#fff" stopOpacity=".95" />
@@ -25,9 +26,11 @@ export function TierBadge({ tier, size = 64, locked, division, glow }: { tier: T
         </linearGradient>
         <radialGradient id={`${id}-g`}><stop offset="0" stopColor={c} stopOpacity=".55" /><stop offset="1" stopColor={c} stopOpacity="0" /></radialGradient>
         <clipPath id={`${id}-c`}><path d={hex} /></clipPath>
+        <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".55" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
       </defs>
       {(glow || top) && !locked && <circle cx="32" cy="30" r="34" fill={`url(#${id}-g)`} className={top ? 'rank-breathe' : ''} />}
       <path d={hex} fill={`url(#${id}-f)`} stroke={c} strokeWidth="2.5" strokeLinejoin="round" />
+      {!locked && <path d="M32 4 L56 17 V27 C44 20 22 22 8 30 V17 Z" fill="url(#sheen)" opacity=".5" />}
       {/* facets */}
       <path d="M32 4 V30 M8 17 L32 30 L56 17" stroke={c} strokeOpacity=".25" strokeWidth="1" fill="none" />
       {idx >= 3 && !locked && <path d="M32 9 L51 19.5 V40.5 L32 51 L13 40.5 V19.5 Z" fill="none" stroke={c} strokeOpacity=".45" strokeWidth="1" />}

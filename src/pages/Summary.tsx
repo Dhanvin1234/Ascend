@@ -7,7 +7,7 @@ import { formatWeight } from '../lib/calc/units';
 import { completedSetCount, workoutVolumeKg } from '../lib/calc/volume';
 import { PR_LABELS } from '../lib/calc/prs';
 import { Button, Card, SectionTitle } from '../components/ui';
-import { LogoMark } from '../components/Logo';
+import { Buddy } from '../components/Buddy';
 import { IconTrophy } from '../components/Icons';
 import { ShareButton } from '../components/ShareCard';
 import { routineFromWorkout } from '../lib/routines';
@@ -24,8 +24,8 @@ export default function Summary() {
   return (
     <div className="anim-page px-5 pt-safe pb-36">
       <div className="flex flex-col items-center text-center mt-8">
-        <div className="anim-pop"><LogoMark size={64} /></div>
-        <div className="text-accent font-extrabold uppercase tracking-[.14em] text-[13px] mt-4">Workout complete</div>
+        <div className="anim-pop"><Buddy mood={prs.length ? 'hype' : 'flex'} size={130} bob /></div>
+        <div className="text-accent font-extrabold uppercase tracking-[.14em] text-[13px] mt-2">{prs.length ? `Workout complete · ${prs.length} new ${prs.length === 1 ? 'record' : 'records'}!` : 'Workout complete. Beast mode.'}</div>
         <h1 className="text-[30px] font-extrabold tracking-tight leading-tight mt-1">{w.name}</h1>
         <div className="text-muted mt-1">{new Date(w.startedAt).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</div>
       </div>

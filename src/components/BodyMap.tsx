@@ -1,3 +1,4 @@
+import { ACCENT, ACCENT_RGB } from '../lib/theme';
 import type { Muscle } from '../db/types';
 import { heatLevel } from '../lib/calc/volume';
 
@@ -42,7 +43,7 @@ const BACK: Shape[] = [
   { m: null, d: 'M39 163 h5 v9 h-5 Z M38 172 h7 l1 6 h-10 Z', mirror: true },
 ];
 
-const FILL = ['var(--surface-2)', 'rgba(198,244,50,.32)', 'rgba(198,244,50,.62)', '#C6F432'];
+const FILL = ['var(--surface-2)', `rgba(${ACCENT_RGB},.32)`, `rgba(${ACCENT_RGB},.62)`, ACCENT];
 
 function Figure({ shapes, sets, label }: { shapes: Shape[]; sets: Partial<Record<Muscle, number>>; label: string }) {
   return (

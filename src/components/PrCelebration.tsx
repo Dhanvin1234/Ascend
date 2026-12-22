@@ -1,3 +1,4 @@
+import { ACCENT } from '../lib/theme';
 import { useEffect, useState } from 'react';
 import { onPr } from '../lib/events';
 import { PR_LABELS } from '../lib/calc/prs';
@@ -7,7 +8,7 @@ import { useSettings } from '../hooks/useSettings';
 import { formatWeight } from '../lib/calc/units';
 import { IconTrophy } from './Icons';
 
-const COLORS = ['#C6F432', '#4FD1C5', '#F6AD55', '#9F7AEA', '#FF6B6B', '#63B3ED'];
+const COLORS = [ACCENT, '#4FD1C5', '#F6AD55', '#9F7AEA', '#FF6B6B', '#63B3ED'];
 
 export function PrCelebration() {
   const settings = useSettings();

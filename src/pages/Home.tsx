@@ -19,7 +19,7 @@ import { Button, Card, SectionTitle } from '../components/ui';
 import { IconCalendar, IconChevronRight, IconFlame, IconPlay } from '../components/Icons';
 import { TodayHero } from '../components/TodayHero';
 import { InstallCard } from '../components/InstallCard';
-import { NudgeBanner } from '../components/NudgeBanner';
+import { HomeBuddy } from '../components/HomeBuddy';
 
 export default function Home() {
   const nav = useNavigate();
@@ -45,9 +45,8 @@ export default function Home() {
     <div className="anim-page px-5 pb-40 pt-safe">
       <div className="flex items-center justify-between min-h-11"><Wordmark /></div>
       <div className="text-muted text-[15px] mt-4">{greeting}{settings.name ? `, ${settings.name}` : ''}</div>
-      <h1 className="text-[30px] font-extrabold tracking-tight leading-tight">{active ? 'Workout in progress' : goalHit ? 'Goal smashed. Keep climbing.' : 'Ready to climb?'}</h1>
+      <HomeBuddy />
 
-      <NudgeBanner />
       <InstallCard />
       <TodayHero />
 

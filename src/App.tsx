@@ -39,7 +39,7 @@ function useThemeAndPrefs() {
       const light = s.theme === 'light' || (s.theme === 'system' && window.matchMedia('(prefers-color-scheme: light)').matches);
       document.documentElement.classList.toggle('light', light);
       document.documentElement.classList.toggle('dark', !light);
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#F4F5F7' : '#0B0D10');
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#F7F5FF' : '#100E1F');
     };
     apply();
     const mq = window.matchMedia('(prefers-color-scheme: light)');

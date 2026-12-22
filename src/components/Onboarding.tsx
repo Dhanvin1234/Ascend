@@ -2,7 +2,9 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { db, DEFAULT_SETTINGS } from '../db/db';
-import type { Settings } from '../db/types';
+import type { BuddyLook, Settings } from '../db/types';
+import { Buddy, DEFAULT_BUDDY, type Mood } from './Buddy';
+import { BuddyEditor } from './BuddyEditor';
 import { updateSettings } from '../hooks/useSettings';
 import { fromDisplay, toDisplay } from '../lib/calc/units';
 import { dayKey } from '../lib/calc/dates';
@@ -11,12 +13,11 @@ import { SPLIT_TEMPLATES, applyTemplate, type SplitTemplate } from '../lib/weekP
 import { addRemindersToCalendar, askNotifications, formatClock, notifyState, trainingDaysLabel, type NotifyState } from '../lib/reminders';
 import { isStandalone } from '../pwa';
 import { haptic } from '../lib/haptics';
-import { LogoMark } from './Logo';
 import { InstallCard } from './InstallCard';
 import { CustomSplitEditor } from './CustomSplit';
 import { IconCalendar, IconCheck, IconChevronLeft, IconTimer } from './Icons';
 
-type StepId = 'welcome' | 'name' | 'unit' | 'sex' | 'weight' | 'split' | 'remind' | 'install' | 'done';
+type StepId = 'welcome' | 'name' | 'buddy' | 'unit' | 'sex' | 'weight' | 'split' | 'remind' | 'install' | 'done';
 
 /** First-run profile setup. Shown until settings.profileDone; everything else waits behind it. */
 export function Onboarding() {
@@ -27,7 +28,7 @@ export function Onboarding() {
 
 function Wizard({ s }: { s: Settings }) {
   const nav = useNavigate();
-  const steps: StepId[] = ['welcome', 'name', 'unit', 'sex', 'weight', 'split', 'remind', ...(isStandalone() ? [] : ['install' as const]), 'done'];
+  const steps: StepId[] = ['welcome', 'name', 'buddy', 'unit', 'sex', 'weight', 'split', 'remind', ...(isStandalone() ? [] : ['install' as const]), 'done'];
   const [i, setI] = useState(0);
   const step = steps[i];
   const lastBw = useLiveQuery(() => db.bodyWeights.orderBy('date').last(), []);
@@ -39,6 +40,7 @@ function Wizard({ s }: { s: Settings }) {
   const [notif, setNotif] = useState<NotifyState>(notifyState());
   const [calDone, setCalDone] = useState(false);
   const [custom, setCustom] = useState(false);
+  const [look, setLook] = useState<BuddyLook>(s.buddy ?? DEFAULT_BUDDY);
 
   useEffect(() => { if (bw === undefined && lastBw) setBw(toDisplay(lastBw.weightKg, s.unit)); }, [lastBw]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -59,7 +61,7 @@ function Wizard({ s }: { s: Settings }) {
   }
 
   const canNext: Record<StepId, boolean> = {
-    welcome: true, name: name.trim().length > 0, unit: true, sex: !!s.sex, weight: !!bw && bw > 20, split: split !== undefined || hasPlan, remind: true, install: true, done: true,
+    welcome: true, name: name.trim().length > 0, buddy: true, unit: true, sex: !!s.sex, weight: !!bw && bw > 20, split: split !== undefined || hasPlan, remind: true, install: true, done: true,
   };
 
   let body: ReactNode;
@@ -69,9 +71,9 @@ function Wizard({ s }: { s: Settings }) {
     case 'welcome':
       body = (
         <div className="flex flex-col items-center text-center pt-10">
-          <div className="anim-pop"><LogoMark size={88} /></div>
-          <h1 className="text-[34px] font-black tracking-tight mt-6 leading-tight">Welcome to<br />Potty Off</h1>
-          <p className="text-muted text-[17px] mt-3 max-w-[300px]">Let's set up your profile. It takes about a minute, and it's how we plan your week, rank your lifts and remind you to train.</p>
+          <div className="anim-pop"><Buddy mood="hype" size={150} look={look} bob /></div>
+          <h1 className="text-[34px] font-black tracking-tight mt-4 leading-tight">Yo! Welcome to<br /><span className="text-grad">Potty Off</span></h1>
+          <p className="text-muted text-[17px] mt-3 max-w-[310px]">I'm your gym buddy. Let's build your profile in about a minute, so I can plan your week, rank your lifts and get you to the gym.</p>
           <div className="mt-8 grid gap-2 text-left w-full max-w-[320px]">
             {['Your name and units', 'Body weight for strength ranks', 'Your weekly split', 'Gym reminders'].map((t, k) => (
               <div key={t} className="flex items-center gap-3 rounded-2xl bg-surface border border-line px-4 h-12"><span className="h-6 w-6 rounded-full bg-accent/15 text-accent text-[13px] font-extrabold flex items-center justify-center">{k + 1}</span><span className="font-semibold">{t}</span></div>
@@ -83,13 +85,20 @@ function Wizard({ s }: { s: Settings }) {
       break;
     case 'name':
       body = (
-        <Q title="What should we call you?" hint="This is just for your greeting. It never leaves your phone.">
+        <Q mood="wink" title="What should we call you?" hint="This is just for your greeting. It never leaves your phone.">
           <input autoFocus value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && name.trim()) next(); }}
             placeholder="Your name" aria-label="Your name" maxLength={30}
             className="w-full h-16 rounded-2xl bg-surface-2 px-5 outline-none text-[24px] font-bold border-2 border-transparent focus:border-accent" />
         </Q>
       );
       onCta = async () => { await updateSettings({ name: name.trim() }); next(); };
+      break;
+    case 'buddy':
+      body = (
+        <Q hideBuddy title="Make your buddy" hint="This little legend cheers you on, gives you tips and yells at you when you skip.">
+          <BuddyEditor look={look} onChange={(l) => { setLook(l); void updateSettings({ buddy: l }); }} />
+        </Q>
+      );
       break;
     case 'unit':
       body = (
@@ -103,7 +112,7 @@ function Wizard({ s }: { s: Settings }) {
       break;
     case 'sex':
       body = (
-        <Q title="Which strength standards should we use?" hint="Ranks compare your lifts with typical standards for your sex and body weight.">
+        <Q mood="proud" title="Which strength standards should we use?" hint="Ranks compare your lifts with typical standards for your sex and body weight.">
           <div className="grid grid-cols-2 gap-3">
             <Tile active={s.sex === 'male'} onClick={() => updateSettings({ sex: 'male' })} big="♂" small="Male" />
             <Tile active={s.sex === 'female'} onClick={() => updateSettings({ sex: 'female' })} big="♀" small="Female" />
@@ -114,7 +123,7 @@ function Wizard({ s }: { s: Settings }) {
     case 'weight': {
       const stepSize = s.unit === 'kg' ? 0.5 : 1;
       body = (
-        <Q title="How much do you weigh?" hint="Used for your strength ranks. Update it any time in Progress.">
+        <Q mood="flex" title="How much do you weigh?" hint="Used for your strength ranks. Update it any time in Progress.">
           <div className="flex items-center gap-3">
             <button aria-label="Less" className="press h-16 w-16 rounded-2xl bg-surface-2 text-[30px] font-bold" onClick={() => setBw((v) => Math.max(20, +((v ?? (s.unit === 'kg' ? 75 : 165)) - stepSize).toFixed(1)))}>−</button>
             <div className="flex-1 h-20 rounded-2xl bg-surface-2 border-2 border-accent flex items-center justify-center gap-2">
@@ -133,7 +142,7 @@ function Wizard({ s }: { s: Settings }) {
     case 'split':
       if (custom) {
         body = (
-          <Q title="Build your split" hint="Pick a workout for each day, or make a new one. Leave a day on Rest to take it off.">
+          <Q hideBuddy title="Build your split" hint="Pick a workout for each day, or make a new one. Leave a day on Rest to take it off.">
             <CustomSplitEditor initial={{ name: `${name.trim() || 'My'}'s split`, days: s.weekPlan ?? Array(7).fill(null) }} saveLabel="Use this split"
               onSaved={(n) => { setCustom(false); setSplit({ name: n, description: '', days: [] }); next(); }} />
           </Q>
@@ -143,7 +152,7 @@ function Wizard({ s }: { s: Settings }) {
         break;
       }
       body = (
-        <Q title="How do you want to train?" hint="Pick a split and your week fills in. You can change any day later.">
+        <Q mood="hype" title="How do you want to train?" hint="Pick a split and your week fills in. You can change any day later.">
           <div className="space-y-2">
             {SPLIT_TEMPLATES.map((t) => {
               const on = split?.name === t.name;
@@ -173,7 +182,7 @@ function Wizard({ s }: { s: Settings }) {
     case 'remind': {
       const planned = (s.weekPlan ?? []).some(Boolean);
       body = (
-        <Q title="When should we get you to the gym?" hint={planned ? `On your training days (${trainingDaysLabel(s.weekPlan)}).` : 'On the days you plan a workout.'}>
+        <Q mood="mad" title="When should we get you to the gym?" hint={planned ? `On your training days (${trainingDaysLabel(s.weekPlan)}).` : 'On the days you plan a workout.'}>
           <div className="rounded-2xl bg-surface-2 p-4 flex items-center gap-3">
             <IconTimer size={26} className="text-accent" />
             <input type="time" value={time} onChange={(e) => setTime(e.target.value || '18:00')} aria-label="Reminder time"
@@ -213,7 +222,7 @@ function Wizard({ s }: { s: Settings }) {
       const planName = split?.name ?? (hasPlan ? 'Your own week' : 'Not set yet');
       body = (
         <div className="text-center pt-6">
-          <div className="anim-pop inline-flex h-20 w-20 rounded-full bg-accent text-accent-ink items-center justify-center"><IconCheck size={42} strokeWidth={3} /></div>
+          <div className="anim-pop inline-block"><Buddy mood="flex" size={150} look={look} bob /></div>
           <h1 className="text-[30px] font-black mt-5 leading-tight">You're all set, {name.trim()}.</h1>
           <p className="text-muted text-[16px] mt-2">Everyone starts at Foothill. Time to climb.</p>
           <div className="mt-6 rounded-2xl bg-surface border border-line divide-y divide-line text-left">
@@ -255,9 +264,10 @@ function Wizard({ s }: { s: Settings }) {
   );
 }
 
-function Q({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+function Q({ title, hint, children, mood = 'happy', hideBuddy }: { title: string; hint?: string; children: ReactNode; mood?: Mood; hideBuddy?: boolean }) {
   return (
-    <div className="pt-6">
+    <div className="pt-4">
+      {!hideBuddy && <div className="mb-1 -ml-1"><Buddy mood={mood} size={64} bob /></div>}
       <h2 className="text-[28px] font-black leading-tight tracking-tight">{title}</h2>
       {hint && <p className="text-muted text-[15px] mt-2 mb-6">{hint}</p>}
       {children}

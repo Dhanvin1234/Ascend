@@ -1,8 +1,10 @@
+import { BG } from '../lib/theme';
 import { useState } from 'react';
 import { db } from '../db/db';
 import { useRanks } from '../hooks/useRanks';
 import { useSettings, updateSettings } from '../hooks/useSettings';
 import { useLiveQuery } from 'dexie-react-hooks';
+import type { Tier } from '../lib/calc/ranks';
 import { CURL_STANDARDS, RANK_GROUPS, RANK_GROUP_LABELS, TIERS, TIER_COLORS, RANK_LIFT_LABELS, STANDARDS, division, strengthScore, type GroupRank, type RankGroup } from '../lib/calc/ranks';
 import { formatWeight, fromDisplay, toDisplay } from '../lib/calc/units';
 import { dayKey } from '../lib/calc/dates';
@@ -21,6 +23,23 @@ export function ProgressBar({ value, color }: { value: number; color: string }) 
 
 const LADDER_SIZE = 38;
 
+/** A badge sitting inside a ring that fills as you progress. */
+export function RingBadge({ tier, division: div, value, size, glow }: { tier: Tier; division?: 'I' | 'II' | 'III'; value: number; size: number; glow?: boolean }) {
+  const c = TIER_COLORS[tier];
+  const r = size / 2 - 5;
+  const len = 2 * Math.PI * r;
+  return (
+    <div className="relative" style={{ width: size, height: size }}>
+      <svg width={size} height={size} className="absolute inset-0 -rotate-90">
+        <circle cx={size / 2} cy={size / 2} r={r} stroke="var(--surface-2)" strokeWidth="6" fill="none" />
+        <circle cx={size / 2} cy={size / 2} r={r} stroke={c} strokeWidth="6" fill="none" strokeLinecap="round"
+          strokeDasharray={len} strokeDashoffset={len * (1 - Math.max(0.02, Math.min(1, value)))} style={{ transition: 'stroke-dashoffset .9s ease' }} />
+      </svg>
+      <div className="absolute inset-0 flex items-center justify-center"><TierBadge tier={tier} division={div} size={size * 0.72} glow={glow} /></div>
+    </div>
+  );
+}
+
 export function RankHero({ score, lifts }: { score: number; lifts: number }) {
   const d = division(score);
   const color = TIER_COLORS[d.tier];
@@ -30,21 +49,26 @@ export function RankHero({ score, lifts }: { score: number; lifts: number }) {
   const within = top ? 1 : (score - d.tierIndex) * 3 - (d.step - d.tierIndex * 3);
   const nextLabel = top ? '' : d.division === 'I' ? `${TIERS[d.tierIndex + 1]}${d.tierIndex + 1 < TIERS.length - 1 ? ' III' : ''}` : `${d.tier} ${d.division === 'III' ? 'II' : 'I'}`;
   return (
-    <div className="relative overflow-hidden rounded-[28px] border border-line bg-surface px-5 pt-7 pb-5 text-center">
-      <div className="absolute left-1/2 top-[110px] -translate-x-1/2 -translate-y-1/2 h-[420px] w-[420px] rank-rays opacity-40 pointer-events-none"
+    <div className="relative overflow-hidden rounded-[28px] border px-5 pt-7 pb-5 text-center" style={{ borderColor: `${color}55`, background: `linear-gradient(180deg, ${color}26 0%, var(--surface) 45%, var(--surface) 100%)` }}>
+      <div className="absolute left-1/2 top-[110px] -translate-x-1/2 -translate-y-1/2 h-[420px] w-[420px] rounded-full rank-rays opacity-40 pointer-events-none"
         style={{ background: `repeating-conic-gradient(from 0deg, ${color}33 0deg 6deg, transparent 6deg 18deg)`, maskImage: 'radial-gradient(circle, #000 20%, transparent 62%)', WebkitMaskImage: 'radial-gradient(circle, #000 20%, transparent 62%)' }} />
       <div className="absolute inset-x-0 top-0 h-48 pointer-events-none" style={{ background: `radial-gradient(60% 100% at 50% 0%, ${color}40, transparent)` }} />
       <div className="relative">
-        <div className="anim-pop inline-block"><TierBadge tier={d.tier} division={d.division} size={140} glow /></div>
+        <div className="anim-pop inline-block"><RingBadge tier={d.tier} division={d.division} value={within} size={190} glow /></div>
         <div className="text-muted text-[12px] font-bold uppercase tracking-[.16em] mt-2">Overall rank</div>
-        <div className="text-[40px] font-black leading-none mt-1 tracking-tight" style={{ color }}>{d.label}</div>
+        <div className="text-[44px] font-black leading-none mt-1 tracking-tight" style={{ color, textShadow: `0 0 28px ${color}66` }}>{d.label}</div>
+        {!top && (
+          <div className="flex justify-center gap-1.5 mt-3">
+            {(['III', 'II', 'I'] as const).map((dv) => (
+              <span key={dv} className="h-7 min-w-10 px-2 rounded-full text-[12px] font-black flex items-center justify-center border"
+                style={d.division === dv ? { background: color, color: '#100e1f', borderColor: color } : { borderColor: 'var(--line)', color: 'var(--muted)' }}>{d.tier} {dv}</span>
+            ))}
+          </div>
+        )}
         <div className="mt-3 inline-flex items-baseline gap-1.5 rounded-full bg-bg/60 border border-line px-4 py-1.5">
           <span className="text-[22px] font-extrabold tnum">{pts}</span><span className="text-muted text-[13px] font-semibold">/ 1000 Strength Score</span>
         </div>
-        <div className="mt-5"><ProgressBar value={within} color={color} /></div>
-        <div className="flex justify-between text-[12px] mt-1.5 text-muted font-semibold">
-          <span>{d.label}</span><span>{top ? 'Top of the mountain' : `${Math.round(within * 100)}% to ${nextLabel}`}</span>
-        </div>
+        <div className="mt-4 text-[14px] font-semibold">{top ? 'Top of the mountain. Legend status.' : <>{Math.round(within * 100)}% of the way to <span style={{ color }}>{nextLabel}</span></>}</div>
         <div className="text-muted text-[12px] mt-2">{lifts} of 6 muscle groups ranked</div>
       </div>
     </div>
@@ -88,7 +112,7 @@ function Radar({ groups }: { groups: GroupRank[] }) {
         const [lx, ly] = pt(i, 1.2);
         return (
           <g key={g}>
-            {r && <circle cx={x} cy={y} r={4} fill={TIER_COLORS[r.tier]} stroke="#0b0d10" strokeWidth={2} />}
+            {r && <circle cx={x} cy={y} r={4} fill={TIER_COLORS[r.tier]} stroke={BG} strokeWidth={2} />}
             <text x={lx} y={ly - 4} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#e8eaed">{RANK_GROUP_LABELS[g].replace('Posterior chain', 'Posterior')}</text>
             <text x={lx} y={ly + 9} textAnchor="middle" fontSize="9.5" fontWeight="700" fill={r ? TIER_COLORS[r.tier] : '#6b717c'}>{r ? division(r.score).label : 'Unranked'}</text>
           </g>
@@ -134,24 +158,23 @@ export default function Ranks() {
               const color = TIER_COLORS[g.tier];
               const ex = exNames?.get(g.fromExerciseId) ?? 'your best lift';
               return (
-                <Card key={g.group} className="relative overflow-hidden">
-                  <div className="absolute inset-y-0 left-0 w-1.5" style={{ background: color }} />
+                <div key={g.group} className="relative overflow-hidden rounded-[22px] border p-4" style={{ borderColor: `${color}40`, background: `linear-gradient(110deg, ${color}22 0%, var(--surface) 55%)` }}>
                   <div className="flex items-center gap-3">
-                    <TierBadge tier={g.tier} division={d.division} size={58} />
+                    <RingBadge tier={g.tier} division={d.division} value={g.progress} size={74} />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-baseline justify-between gap-2">
                         <div className="font-bold text-[17px]">{RANK_GROUP_LABELS[g.group]}</div>
                         <div className="text-[12px] font-bold tnum text-muted">{strengthScore(g.score)} pts</div>
                       </div>
-                      <div className="text-[15px] font-extrabold" style={{ color }}>{d.label}</div>
+                      <span className="inline-block mt-0.5 rounded-full px-2.5 py-0.5 text-[13px] font-black" style={{ background: `${color}2e`, color }}>{d.label}</span>
                       <div className="text-muted text-[12.5px] truncate">{ex} · {formatWeight(g.fromE1rmKg, unit)} est. 1RM</div>
                     </div>
                   </div>
-                  <div className="mt-3"><ProgressBar value={g.progress} color={color} /></div>
-                  <div className="text-muted text-[12.5px] mt-1.5">
-                    {g.nextTier ? `${formatWeight(Math.max(0, g.nextTargetKg! - g.fromE1rmKg), unit)} more on ${ex} to reach ${g.nextTier}` : 'Apex reached. Legendary.'}
+                  <div className="mt-3 rounded-xl bg-bg/50 px-3 py-2 text-[13px] flex items-center gap-2">
+                    <span>🎯</span>
+                    <span>{g.nextTier ? <><b>{formatWeight(Math.max(0, g.nextTargetKg! - g.fromE1rmKg), unit)}</b> more on {ex} to reach <b style={{ color: TIER_COLORS[g.nextTier] }}>{g.nextTier}</b></> : 'Apex reached. Legendary.'}</span>
                   </div>
-                </Card>
+                </div>
               );
             })}
             {ranks.missingGroups.map((m) => (

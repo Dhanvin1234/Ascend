@@ -9,8 +9,10 @@
   --color-line: var(--line);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
-  --color-accent: #c6f432;
-  --color-accent-ink: #0b0d10;
+  --color-accent: #ff7a3d;
+  --color-accent-2: #ff4d8d;
+  --color-violet: #9b87ff;
+  --color-accent-ink: #1b0b02;
   --color-danger: #ff5a5f;
   --color-warn: #ffb020;
   --color-info: #6aa8ff;
@@ -18,30 +20,31 @@
 }
 
 :root {
-  --bg: #0b0d10;
-  --surface: #15181d;
-  --surface-2: #1e2229;
-  --line: #262b33;
-  --fg: #f2f4f7;
-  --muted: #8b93a1;
+  --bg: #100e1f;
+  --surface: #1a1731;
+  --surface-2: #252143;
+  --line: #322d56;
+  --fg: #f6f4ff;
+  --muted: #9d98c4;
   color-scheme: dark;
   --sat: env(safe-area-inset-top);
   --sab: env(safe-area-inset-bottom);
 }
 :root.light {
-  --bg: #f4f5f7;
+  --bg: #f7f5ff;
   --surface: #ffffff;
-  --surface-2: #eceef2;
-  --line: #dde1e7;
-  --fg: #0f1216;
-  --muted: #5f6774;
+  --surface-2: #efebfc;
+  --line: #ddd6f5;
+  --fg: #17142b;
+  --muted: #6a6590;
   color-scheme: light;
 }
 
 html, body, #root { height: 100%; }
 body {
   margin: 0;
-  background: var(--bg);
+  background: radial-gradient(120% 60% at 100% 0%, rgba(155,135,255,.10), transparent 60%), radial-gradient(90% 50% at 0% 0%, rgba(255,122,61,.08), transparent 60%), var(--bg);
+  background-attachment: fixed;
   color: var(--fg);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -62,7 +65,7 @@ body {
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes page-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
 @keyframes pop { 0% { transform: scale(.6); opacity: 0 } 60% { transform: scale(1.08); opacity: 1 } 100% { transform: scale(1) } }
-@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(198,244,50,.5) } 100% { box-shadow: 0 0 0 14px rgba(198,244,50,0) } }
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(255,122,61,.5) } 100% { box-shadow: 0 0 0 14px rgba(255,122,61,0) } }
 .anim-sheet { animation: slide-up .28s cubic-bezier(.2,.8,.2,1); }
 .anim-fade { animation: fade-in .2s ease-out; }
 .anim-page { animation: page-in .22s ease-out; }
@@ -78,3 +81,14 @@ body {
 @keyframes rank-rays { to { transform: rotate(360deg); } }
 .rank-rays { animation: rank-rays 24s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .rank-shimmer, .rank-breathe, .rank-rays { animation: none; } }
+
+/* Brand gradient on solid accent fills (buttons, chips, pills) */
+@layer utilities {
+  .bg-accent { background-image: linear-gradient(135deg, #ff8a3d 0%, #ff4d8d 100%); }
+  .text-grad { background: linear-gradient(135deg, #ffb03d, #ff4d8d 55%, #9b87ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+}
+@keyframes bob { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-4px) } }
+.anim-bob { animation: bob 2.8s ease-in-out infinite; }
+@keyframes blink { 0%, 92%, 100% { transform: scaleY(1) } 95% { transform: scaleY(.1) } }
+.buddy-eye { transform-box: fill-box; transform-origin: center; animation: blink 4.5s infinite; }
+@media (prefers-reduced-motion: reduce) { .anim-bob, .buddy-eye { animation: none; } }

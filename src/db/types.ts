@@ -131,10 +131,20 @@ export interface Settings {
   /** Gym reminders: time of day (HH:MM, local) on planned training days. */
   reminders?: { enabled: boolean; time: string };
   /** Splits the user built themselves (routine id or null per weekday, Monday first). */
+  /** Your cartoon buddy's look. */
+  buddy?: BuddyLook;
   customSplits?: { id: string; name: string; days: (string | null)[] }[];
 }
 
 export interface Meta {
   key: string;
   value: unknown;
+}
+
+export interface BuddyLook {
+  skin: number; // index into SKIN
+  hair: 'short' | 'buzz' | 'curly' | 'long' | 'bun' | 'bald' | 'spiky';
+  hairColor: number;
+  outfit: number;
+  extra: 'none' | 'headband' | 'cap' | 'glasses' | 'beard';
 }

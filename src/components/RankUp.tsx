@@ -5,6 +5,7 @@ import { RANK_GROUP_LABELS, TIER_COLORS, division, type RankGroup, type Tier } f
 import { playPr } from '../lib/sound';
 import { haptic } from '../lib/haptics';
 import { TierBadge } from './TierBadge';
+import { Buddy } from './Buddy';
 
 const KEY = 'ascend.rankSeen';
 interface Seen { overall?: number; groups?: Partial<Record<RankGroup, number>> }
@@ -49,12 +50,15 @@ function RankUpInner() {
   if (!evt) return null;
   const c = TIER_COLORS[evt.tier];
   return (
-    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/85 anim-fade" onClick={() => setEvt(null)} role="dialog" aria-label="Rank up">
+    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-[#0a0816]/95 backdrop-blur-md anim-fade" onClick={() => setEvt(null)} role="dialog" aria-label="Rank up">
       <div className="absolute h-[620px] w-[620px] rank-rays opacity-60 pointer-events-none"
         style={{ background: `repeating-conic-gradient(from 0deg, ${c}55 0deg 7deg, transparent 7deg 20deg)`, maskImage: 'radial-gradient(circle, #000 15%, transparent 60%)', WebkitMaskImage: 'radial-gradient(circle, #000 15%, transparent 60%)' }} />
       <div className="relative text-center px-8">
         <div className="text-[13px] font-extrabold uppercase tracking-[.2em]" style={{ color: c }}>{evt.title}</div>
-        <div className="anim-pop mt-4 inline-block"><TierBadge tier={evt.tier} division={evt.division} size={180} glow /></div>
+        <div className="relative mt-4 inline-block">
+          <div className="anim-pop"><TierBadge tier={evt.tier} division={evt.division} size={180} glow /></div>
+          <div className="absolute -right-16 -bottom-6"><Buddy mood="flex" size={100} bob /></div>
+        </div>
         {evt.from && <div className="text-muted text-[16px] font-semibold mt-3 line-through decoration-2">{evt.from}</div>}
         <div className="text-[44px] font-black leading-none mt-1 tracking-tight" style={{ color: c }}>{evt.to}</div>
         <div className="flex gap-3 mt-8 justify-center">
